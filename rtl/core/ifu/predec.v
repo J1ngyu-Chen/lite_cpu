@@ -1,9 +1,11 @@
+`include "../../define.vh"
+
 module predec(
     input clk,
     input rst_n,
     input en,
 
-    input [31:0] instr,
+    input [`IW-1:0] instr,
 
     output dec_lui,
     output dec_auipc,

@@ -1,9 +1,11 @@
+`include "../../define.vh"
+
 module idu(
     input clk,
     input rst_n,
     input en,
 
-    input [31:0] instr,
+    input [`IW-1:0] instr,
 
     output dec_lui,
     output dec_auipc,
@@ -112,47 +114,53 @@ module idu(
     wire funct7_0000000 = funct7 == 7'b0000000;
     wire funct7_0100000 = funct7 == 7'b0100000;
 
-    assign dec_lui   = rvop_lui;
-    assign dec_auipc = rvop_auipc;
-    assign dec_jal   = rvop_jal;
-    assign dec_jalr  = funct3_000 & rvop_jalr;
-    assign dec_beq   = funct3_000 & rvop_branch;
-    assign dec_bne   = funct3_001 & rvop_branch;
-    assign dec_blt   = funct3_100 & rvop_branch;
-    assign dec_bge   = funct3_101 & rvop_branch;
-    assign dec_bltu  = funct3_110 & rvop_branch;
-    assign dec_bgeu  = funct3_111 & rvop_branch;
-    assign dec_lb    = funct3_000 & rvop_load;
-    assign dec_lh    = funct3_001 & rvop_load;
-    assign dec_lw    = funct3_010 & rvop_load;
-    assign dec_lbu   = funct3_100 & rvop_load;
-    assign dec_lhu   = funct3_101 & rvop_load;
-    assign dec_sb    = funct3_000 & rvop_store;
-    assign dec_sh    = funct3_001 & rvop_store;
-    assign dec_sw    = funct3_010 & rvop_store;
-    assign dec_addi  = funct3_000 & rvop_op_imm;
-    assign dec_slti  = funct3_010 & rvop_op_imm;
-    assign dec_sltiu = funct3_011 & rvop_op_imm;
-    assign dec_xori  = funct3_100 & rvop_op_imm;
-    assign dec_ori   = funct3_110 & rvop_op_imm;
-    assign dec_andi  = funct3_111 & rvop_op_imm;
-    assign dec_slli  = funct7_0000000 & funct3_001 & rvop_op_imm;
-    assign dec_srli  = funct7_0000000 & funct3_101 & rvop_op_imm;
-    assign dec_srai  = funct7_0100000 & funct3_101 & rvop_op_imm;
-    assign dec_add   = funct7_0000000 & funct3_000 & rvop_op;
-    assign dec_sub   = funct7_0100000 & funct3_000 & rvop_op;
-    assign dec_sll   = funct7_0000000 & funct3_001 & rvop_op;
-    assign dec_slt   = funct7_0000000 & funct3_010 & rvop_op;
-    assign dec_sltu  = funct7_0000000 & funct3_011 & rvop_op;
-    assign dec_xor   = funct7_0000000 & funct3_100 & rvop_op;
-    assign dec_srl   = funct7_0000000 & funct3_101 & rvop_op;
-    assign dec_sra   = funct7_0100000 & funct3_101 & rvop_op;
-    assign dec_or    = funct7_0000000 & funct3_110 & rvop_op;
-    assign dec_and   = funct7_0000000 & funct3_111 & rvop_op;
-    assign fence     = funct3_000 & rvop_misc_mem;
-    // assign fence_tso  = funct3_000 & rvop_misc_mem;
-    assign dec_pause = (instr[31:15] == 17'b0000_0001_0000_00000) & funct3_000 & (instr[11:7] == 5'b00000) & rvop_misc_mem;
-    assign dec_pause = (instr[31:15] == 17'b000000000000_00000) & funct3_000 & (instr[11:7] == 5'b00000) & rvop_system;
-    assign dec_pause = (instr[31:15] == 17'b000000000001_00000) & funct3_000 & (instr[11:7] == 5'b00000) & rvop_system;
+    assign dec_lui    = rvop_lui;
+    assign dec_auipc  = rvop_auipc;
+    assign dec_jal    = rvop_jal;
+    assign dec_jalr   = funct3_000 & rvop_jalr;
+    assign dec_beq    = funct3_000 & rvop_branch;
+    assign dec_bne    = funct3_001 & rvop_branch;
+    assign dec_blt    = funct3_100 & rvop_branch;
+    assign dec_bge    = funct3_101 & rvop_branch;
+    assign dec_bltu   = funct3_110 & rvop_branch;
+    assign dec_bgeu   = funct3_111 & rvop_branch;
+    assign dec_lb     = funct3_000 & rvop_load;
+    assign dec_lh     = funct3_001 & rvop_load;
+    assign dec_lw     = funct3_010 & rvop_load;
+    assign dec_lbu    = funct3_100 & rvop_load;
+    assign dec_lhu    = funct3_101 & rvop_load;
+    assign dec_sb     = funct3_000 & rvop_store;
+    assign dec_sh     = funct3_001 & rvop_store;
+    assign dec_sw     = funct3_010 & rvop_store;
+    assign dec_addi   = funct3_000 & rvop_op_imm;
+    assign dec_slti   = funct3_010 & rvop_op_imm;
+    assign dec_sltiu  = funct3_011 & rvop_op_imm;
+    assign dec_xori   = funct3_100 & rvop_op_imm;
+    assign dec_ori    = funct3_110 & rvop_op_imm;
+    assign dec_andi   = funct3_111 & rvop_op_imm;
+    assign dec_slli   = funct7_0000000 & funct3_001 & rvop_op_imm;
+    assign dec_srli   = funct7_0000000 & funct3_101 & rvop_op_imm;
+    assign dec_srai   = funct7_0100000 & funct3_101 & rvop_op_imm;
+    assign dec_add    = funct7_0000000 & funct3_000 & rvop_op;
+    assign dec_sub    = funct7_0100000 & funct3_000 & rvop_op;
+    assign dec_sll    = funct7_0000000 & funct3_001 & rvop_op;
+    assign dec_slt    = funct7_0000000 & funct3_010 & rvop_op;
+    assign dec_sltu   = funct7_0000000 & funct3_011 & rvop_op;
+    assign dec_xor    = funct7_0000000 & funct3_100 & rvop_op;
+    assign dec_srl    = funct7_0000000 & funct3_101 & rvop_op;
+    assign dec_sra    = funct7_0100000 & funct3_101 & rvop_op;
+    assign dec_or     = funct7_0000000 & funct3_110 & rvop_op;
+    assign dec_and    = funct7_0000000 & funct3_111 & rvop_op;
+    assign dec_fence  = funct3_000 & rvop_misc_mem;
+    // assign dec_fence_tso  = funct3_000 & rvop_misc_mem;
+    assign dec_pause  = (instr[31:15] == 17'b0000_0001_0000_00000) & funct3_000 & (instr[11:7] == 5'b00000) & rvop_misc_mem;
+    assign dec_ecall  = (instr[31:15] == 17'b000000000000_00000)   & funct3_000 & (instr[11:7] == 5'b00000) & rvop_system;
+    assign dec_ebreak = (instr[31:15] == 17'b000000000001_00000)   & funct3_000 & (instr[11:7] == 5'b00000) & rvop_system;
+
+    wire [31:0] imm_i = {{21{instr[31]}}, instr[30:25], instr[24:21], instr[20]};
+    wire [31:0] imm_s = {{21{instr[31]}}, instr[30:25], instr[11:8], instr[7]};
+    wire [31:0] imm_b = {{20{instr[31]}}, instr[7], instr[30:25], instr[11:8], 1'b0};
+    wire [31:0] imm_u = {instr[31], instr[30:20], instr[19:12], 12'd0};
+    wire [31:0] imm_j = {{12{instr[31]}}, instr[19:12], instr[20], instr[30:25], instr[24:21], 1'b0};
     
 endmodule

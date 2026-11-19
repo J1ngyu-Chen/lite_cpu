@@ -1,3 +1,5 @@
+`include "../../define.vh"
+
 /*  
     0000 add  
     0001 sub
@@ -17,23 +19,23 @@ module alu(
     input en,
 
     input  [3:0]  op,
-    input  [63:0] a, b,
-    output [63:0] rslt
+    input  [`DW-1:0] a, b,
+    output [`DW-1:0] rslt
 );
-    wire [63:0] rslt_d;
+    wire [`DW-1:0] rslt_d;
     
     assign rslt_d = (op == 4'b0000) ? a + b:
                     (op == 4'b0001) ? a - b:
-                    (op == 4'b0010) ? {63'b0, $signed(a) < $signed(b)}:
-                    (op == 4'b0011) ? {63'b0, a < b}:
+                    (op == 4'b0010) ? {{(`DW-1){1'b0}}, $signed(a) < $signed(b)}:
+                    (op == 4'b0011) ? {{(`DW-1){1'b0}}, a < b}:
                     (op == 4'b0100) ? a ^ b:
                     (op == 4'b0101) ? a | b:
                     (op == 4'b0110) ? a & b:
                     (op == 4'b0111) ? a << b:
                     (op == 4'b1000) ? a >> b:
                     (op == 4'b1001) ? {$signed(a) >>> b[5:0]}:
-                                      64'd0;
+                                      `DW'd0;
 
-    dfflr#(64) dfflr(clk, rst_n, en, rslt_d, rslt);
+    dfflr#(`DW) dfflr(clk, rst_n, en, rslt_d, rslt);
 
 endmodule

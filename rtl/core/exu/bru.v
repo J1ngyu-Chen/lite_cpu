@@ -1,3 +1,5 @@
+`include "../../define.vh"
+
 /*
     000 beq
     001 bne
@@ -13,7 +15,7 @@ module bru(
     input en,
     
     input  [2:0]  op,
-    input  [63:0] a, b,
+    input  [`DW-1:0] a, b,
     output branch_taken
 );
     wire branch_taken_d;
