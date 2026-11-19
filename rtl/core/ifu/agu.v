@@ -10,7 +10,8 @@ module agu(
     input en,
     
     input  [1:0]  op,
-    input  [63:0] base, offset,
+    input  [63:0] base,
+    input  [63:0] offset,
     input         branch_taken,
     output [63:0] pc
 );
@@ -20,6 +21,6 @@ module agu(
                   (op == 2'b10 & branch_taken) ? pc + offset:
                                                  pc + 64'd4;
 
-    dfflr#(64) dfflr(clk, rst_n, en, pc_d, pc);
+    dfflr#(64) dff_pc(clk, rst_n, en, pc_d, pc);
 
 endmodule
