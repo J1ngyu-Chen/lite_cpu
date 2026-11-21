@@ -5,7 +5,8 @@ module ifetch(
     input rst_n,
     input en,
 
-    input [`IW-1:0] instr
+    input  [`DW-1:0] pc, 
+    output [`IW-1:0] instr
 );
 
 endmodule

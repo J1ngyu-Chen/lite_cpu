@@ -6,7 +6,7 @@ module pc(
     input en,
     
     input  [`DW-1:0] pc_next,
-    output [`DW-1:0] pc
+    output [`DW-1:0] pc_cur
 );
     dfflr#(`DW) pc_r(clk, rst_n, en, pc_next, pc);
 

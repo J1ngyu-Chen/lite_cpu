@@ -1,54 +1,12 @@
 `include "../../define.vh"
 
 module predec(
-    input clk,
-    input rst_n,
-    input en,
-
     input [`IW-1:0] instr,
 
-    output dec_lui,
-    output dec_auipc,
-    output dec_jal,
-    output dec_jalr,
-    output dec_beq,
-    output dec_bne,
-    output dec_blt,
-    output dec_bge,
-    output dec_bltu,
-    output dec_bgeu,
-    output dec_lb,
-    output dec_lh,
-    output dec_lw,
-    output dec_lbu,
-    output dec_lhu,
-    output dec_sb,
-    output dec_sh,
-    output dec_sw,
-    output dec_addi,
-    output dec_slti,
-    output dec_sltiu,
-    output dec_xori,
-    output dec_ori,
-    output dec_andi,
-    output dec_slli,
-    output dec_srli,
-    output dec_srai,
-    output dec_add,
-    output dec_sub,
-    output dec_sll,
-    output dec_slt,
-    output dec_sltu,
-    output dec_xor,
-    output dec_srl,
-    output dec_sra,
-    output dec_or,
-    output dec_and,
-    output dec_fence,
-    output dec_fence_tso,
-    output dec_pause,
-    output dec_ecall,
-    output dec_ebreak
+    output dec_op_jal,
+    output dec_op_jalr,
+    output dec_op_branch,
+    output [`DW-1:0] offset
 );
     wire [6:0] opcode = instr[6:0];
 
