@@ -5,9 +5,9 @@ module pc(
     input rst_n,
     input en,
     
-    input  [`DW-1:0] pc_next,
-    output [`DW-1:0] pc_cur
+    input  [31:0] pc_next,
+    output [31:0] pc_cur
 );
-    dfflr#(`DW) pc_r(clk, rst_n, en, pc_next, pc);
+    dfflr#(32) pc_r(clk, rst_n, en, pc_next, pc);
 
 endmodule

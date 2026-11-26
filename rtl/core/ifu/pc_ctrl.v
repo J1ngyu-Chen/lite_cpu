@@ -9,9 +9,9 @@ module pc_ctrl(
     input  op_branch,
     input  branch_taken,
     input  mispredict,
-    input  [`DW-1:0] pc_cur,
-    input  [`DW-1:0] base, offset,
-    output [`DW-1:0] pc_next
+    input  [31:0] pc_cur,
+    input  [31:0] base, offset,
+    output [31:0] pc_next
 );
     
     wire cnt_done;
@@ -69,3 +69,5 @@ module pc_ctrl_cnt_spec_dff(
     assign qout = qout_r;
 
 endmodule
+
+

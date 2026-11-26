@@ -162,5 +162,23 @@ module idu(
     wire [31:0] imm_b = {{20{instr[31]}}, instr[7], instr[30:25], instr[11:8], 1'b0};
     wire [31:0] imm_u = {instr[31], instr[30:20], instr[19:12], 12'd0};
     wire [31:0] imm_j = {{12{instr[31]}}, instr[19:12], instr[20], instr[30:25], instr[24:21], 1'b0};
+
+    wire type_r = rvop_op;
+    wire type_i = rvop_op_imm | rvop_jalr | rvop_load;
+    wire type_s = rvop_store;
+    wire type_b = rvop_branch;
+    wire type_u = rvop_lui | rvop_auipc;
+    wire type_j = rvop_jal;
+
+    wire [31:0] imm = type_i ? imm_i:
+                      type_s ? imm_s:
+                      type_b ? imm_b:
+                      type_u ? imm_u:
+                      type_j ? imm_j:
+                               32'd0;
+
+    wire [4:0] rs1_addr, rs2_addr;
+
+
     
 endmodule

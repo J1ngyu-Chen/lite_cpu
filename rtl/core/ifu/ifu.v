@@ -4,14 +4,14 @@ module ifu (
     input clk,
     input rst_n,
 
-    output [`DW-1:0] instr
+    output [31:0] instr
 );
-    wire dec_op_jal;
-    wire dec_op_jalr;
-    wire dec_op_branch;
-    wire [`DW-1:0] base, offset;
-    wire [`DW-1:0] pc_cur, pc_next;
-    wire branch_taken;
+    wire        dec_op_jal;
+    wire        dec_op_jalr;
+    wire        dec_op_branch;
+    wire [31:0] base, offset;
+    wire [31:0] pc_cur, pc_next;
+    wire        branch_taken;
 
     ifetch ifetch (
         .clk  (clk),
@@ -40,6 +40,7 @@ module ifu (
         dec_op_jalr,
         dec_op_branch,
         branch_taken,
+        mispredict,
         pc_cur,
         base,
         offset,

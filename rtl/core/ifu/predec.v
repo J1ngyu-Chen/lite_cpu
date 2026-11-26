@@ -6,7 +6,7 @@ module predec(
     output dec_op_jal,
     output dec_op_jalr,
     output dec_op_branch,
-    output [`DW-1:0] offset
+    output [31:0] offset
 );
     wire [6:0] opcode = instr[6:0];
 
