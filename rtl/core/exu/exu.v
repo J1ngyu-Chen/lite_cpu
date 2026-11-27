@@ -21,7 +21,10 @@ module exu(
     input        bru_br_base_sel,
     input        bru_br_offset_sel,
 
-    input [3:0] lsu_op
+    input [3:0] lsu_op,
+    input       lsu_base_sel,
+    input       lsu_offset_sel,
+    input       lsu_sdata_sel
 );
     wire [31:0] rs1_data, rs2_data;
 
@@ -37,17 +40,17 @@ module exu(
         rs2_data
     );
 
-    wire alu_src1_sel_rs1 = alu_src1_sel == 'd1;
-    wire alu_src1_sel_pc  = alu_src1_sel == 'd2;
-    wire [31:0] alu_src1  = alu_src1_sel_rs1 ? rs1_data:
-                            alu_src1_sel_pc  ? pc:
-                                               32'd0;
+    wire        alu_src1_sel_rs1 = alu_src1_sel == 'd1;
+    wire        alu_src1_sel_pc  = alu_src1_sel == 'd2;
+    wire [31:0] alu_src1         = alu_src1_sel_rs1 ? rs1_data:
+                                   alu_src1_sel_pc  ? pc:
+                                                      32'd0;
 
-    wire alu_src2_sel_rs2 = alu_src2_sel == 'd1;
-    wire alu_src2_sel_imm = alu_src2_sel == 'd2;
-    wire [31:0] alu_src2  = alu_src2_sel_rs2 ? rs2_data:
-                            alu_src2_sel_imm ? imm:
-                                               32'd0;
+    wire        alu_src2_sel_rs2 = alu_src2_sel == 'd1;
+    wire        alu_src2_sel_imm = alu_src2_sel == 'd2;
+    wire [31:0] alu_src2         = alu_src2_sel_rs2 ? rs2_data:
+                                   alu_src2_sel_imm ? imm:
+                                                      32'd0;
 
     alu alu (
         alu_op,
@@ -56,20 +59,20 @@ module exu(
         alu_rslt
     );
 
-    wire bru_cmp_src1_sel_rs1 = bru_cmp_src1_sel == 'd1;
-    wire [31:0] bru_cmp_src1  = bru_cmp_src1_sel_rs1 ? rs1_data : 32'd0;
+    wire        bru_cmp_src1_sel_rs1 = bru_cmp_src1_sel == 'd1;
+    wire [31:0] bru_cmp_src1         = bru_cmp_src1_sel_rs1 ? rs1_data : 32'd0;
 
-    wire bru_cmp_src2_sel_rs2 = bru_cmp_src2_sel == 'd1;
-    wire [31:0] bru_cmp_src2  = bru_cmp_src2_sel_rs2 ? rs2_data : 32'd0;
+    wire        bru_cmp_src2_sel_rs2 = bru_cmp_src2_sel == 'd1;
+    wire [31:0] bru_cmp_src2         = bru_cmp_src2_sel_rs2 ? rs2_data : 32'd0;
 
-    wire bru_br_base_sel_rs1 = bru_br_base_sel == 'd1;
-    wire bru_br_base_sel_pc  = bru_br_base_sel == 'd1;
-    wire [31:0] bru_br_base  = bru_br_base_sel_rs1 ? rs1_data:
-                               bru_br_base_sel_pc  ? pc:
-                                                     32'd0;
+    wire        bru_br_base_sel_rs1 = bru_br_base_sel == 'd1;
+    wire        bru_br_base_sel_pc  = bru_br_base_sel == 'd1;
+    wire [31:0] bru_br_base         = bru_br_base_sel_rs1 ? rs1_data:
+                                      bru_br_base_sel_pc  ? pc:
+                                                            32'd0;
 
-    wire bru_br_offset_sel_imm = bru_br_offset_sel == 'd1;
-    wire [31:0] bru_br_offset = bru_br_offset_sel_imm ? imm : 32'd0;
+    wire        bru_br_offset_sel_imm = bru_br_offset_sel == 'd1;
+    wire [31:0] bru_br_offset         = bru_br_offset_sel_imm ? imm : 32'd0;
                                      
     bru bru (
         bru_op,
@@ -80,6 +83,15 @@ module exu(
         bru_br_offset,
         bru_br_dest
     );
+
+    wire        lsu_base_sel_rs1 = lsu_base_sel == 'd1;
+    wire [31:0] lsu_base         = lsu_base_sel_rs1 ? rs1_data : 32'd0;
+
+    wire        lsu_offset_sel_imm = lsu_offset_sel == 'd1;
+    wire [31:0] lsu_offset         = lsu_offset_sel_imm ? imm : 32'd0;
+
+    wire        lsu_sdata_sel_rs2 = lsu_sdata_sel == 'd1;
+    wire [31:0] lsu_sdata         = lsu_sdata_sel_rs2 ? rs2_data : 32'd0;
 
     lsu lsu (
         clk,

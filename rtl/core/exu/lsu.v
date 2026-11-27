@@ -19,9 +19,9 @@ module lsu(
 
     input  [3:0]  op,
     input  [31:0] base, offset,
-    input  [31:0] sdata,
     output [31:0] ldata,
-
+    input  [31:0] sdata,
+    
     // Memory Request
     output        mem_req_valid,
     input         mem_req_ready,
