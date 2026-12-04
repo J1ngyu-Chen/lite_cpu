@@ -1,117 +1,117 @@
 module dff #(
-    parameter DW = 1
+    parameter Width = 1
 ) (
-    input clk,
+    input clk_i,
 
-    input  [DW-1:0] dnxt,
-    output [DW-1:0] qout
+    input  [Width-1:0] d_i,
+    output [Width-1:0] q_o
 );
-    reg [DW-1:0] qout_r;
+    reg [Width-1:0] r;
 
-    always @(posedge clk) begin
-        qout_r <= dnxt;
+    always @(posedge clk_i) begin
+        r <= d_i;
     end
 
-    assign qout = qout_r; 
+    assign q_o = r; 
 
 endmodule
 
-module dffl#(DW = 1) (
-    input clk,
-    input lden,
+module dffl#(Width = 1) (
+    input clk_i,
+    input lden_i,
 
-    input  [DW-1:0] dnxt,
-    output [DW-1:0] qout
+    input  [Width-1:0] d_i,
+    output [Width-1:0] q_o
 );
-    reg [DW-1:0] qout_r;
+    reg [Width-1:0] r;
 
-    always @(posedge clk) begin
-        if (lden)
-            qout_r <= dnxt;
+    always @(posedge clk_i) begin
+        if (lden_i)
+            r <= d_i;
     end
 
-    assign qout = qout_r;
+    assign q_o = r;
 
 endmodule
 
-module dffr#(DW = 1) (
-    input clk,
-    input rst_n,
+module dffr#(Width = 1) (
+    input clk_i,
+    input rst_ni,
 
-    input  [DW-1:0] dnxt,
-    output [DW-1:0] qout
+    input  [Width-1:0] d_i,
+    output [Width-1:0] q_o
 );
-    reg [DW-1:0] qout_r;
+    reg [Width-1:0] r;
 
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n)
-            qout_r <= {DW{1'b0}};
+    always @(posedge clk_i or negedge rst_ni) begin
+        if (!rst_ni)
+            r <= {Width{1'b0}};
         else
-            qout_r <= dnxt;
+            r <= d_i;
     end
 
-    assign qout = qout_r;
+    assign q_o = r;
 
 endmodule
 
-module dfflr#(DW = 1) (
-    input clk,
-    input rst_n,
-    input lden,
+module dfflr#(Width = 1) (
+    input clk_i,
+    input rst_ni,
+    input lden_i,
 
-    input  [DW-1:0] dnxt,
-    output [DW-1:0] qout
+    input  [Width-1:0] d_i,
+    output [Width-1:0] q_o
 );
-    reg [DW-1:0] qout_r;
+    reg [Width-1:0] r;
 
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n)
-            qout_r <= {DW{1'b0}};
-        else if (lden)
-            qout_r <= dnxt;
+    always @(posedge clk_i or negedge rst_ni) begin
+        if (!rst_ni)
+            r <= {Width{1'b0}};
+        else if (lden_i)
+            r <= d_i;
     end
 
-    assign qout = qout_r;
+    assign q_o = r;
 
 endmodule
 
-module dffrs#(DW = 1) (
-    input clk,
-    input rst_n,
+module dffrs#(Width = 1) (
+    input clk_i,
+    input rst_ni,
 
-    input  [DW-1:0] dnxt,
-    output [DW-1:0] qout
+    input  [Width-1:0] d_i,
+    output [Width-1:0] q_o
 );
-    reg [DW-1:0] qout_r;
+    reg [Width-1:0] r;
 
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n)
-            qout_r <= {DW{1'b1}};
+    always @(posedge clk_i or negedge rst_ni) begin
+        if (!rst_ni)
+            r <= {Width{1'b1}};
         else
-            qout_r <= dnxt;
+            r <= d_i;
     end
 
-    assign qout = qout_r;
+    assign q_o = r;
 
 endmodule
 
-module dfflrs#(DW = 1) (
-    input clk,
-    input rst_n,
-    input lden,
+module dfflrs#(Width = 1) (
+    input clk_i,
+    input rst_ni,
+    input lden_i,
 
-    input  [DW-1:0] dnxt,
-    output [DW-1:0] qout
+    input  [Width-1:0] d_i,
+    output [Width-1:0] q_o
 );
-    reg [DW-1:0] qout_r;
+    reg [Width-1:0] r;
 
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n)
-            qout_r <= {DW{1'b1}};
-        else if (lden)
-            qout_r <= dnxt;
+    always @(posedge clk_i or negedge rst_ni) begin
+        if (!rst_ni)
+            r <= {Width{1'b1}};
+        else if (lden_i)
+            r <= d_i;
     end
 
-    assign qout = qout_r;
+    assign q_o = r;
 
 endmodule

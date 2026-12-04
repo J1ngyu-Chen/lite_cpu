@@ -12,31 +12,32 @@
 */
 
 module bru(
-    input  [2:0]  op,
-    input  [31:0] cmp_src1, cmp_src2,
+    input  [2:0]  op_i,
 
-    output        br_taken,
-    input  [31:0] br_base, br_offset,
-    output [31:0] br_dest
+    input  [31:0] src1_i, src2_i,
+    output        br_taken_o,
+
+    input  [31:0] base_i, offset_i,
+    output [31:0] dest_o
 );
-    wire op_ncond = op == 3'b001;
-    wire op_beq   = op == 3'b010;
-    wire op_bne   = op == 3'b011;
-    wire op_blt   = op == 3'b100;
-    wire op_bge   = op == 3'b101;
-    wire op_bltu  = op == 3'b110;
-    wire op_bgeu  = op == 3'b111;
+    wire op_ncond = op_i == 3'b001;
+    wire op_beq   = op_i == 3'b010;
+    wire op_bne   = op_i == 3'b011;
+    wire op_blt   = op_i == 3'b100;
+    wire op_bge   = op_i == 3'b101;
+    wire op_bltu  = op_i == 3'b110;
+    wire op_bgeu  = op_i == 3'b111;
 
-    assign br_taken = op_ncond ? 1'b1:
-                      op_beq   ? cmp_src1 == cmp_src2:
-                      op_bne   ? cmp_src1 != cmp_src2:
-                      op_blt   ? $signed(cmp_src1) < $signed(cmp_src2):
-                      op_bge   ? $signed(cmp_src1) >= $signed(cmp_src2):
-                      op_bltu  ? cmp_src1 < cmp_src2:
-                      op_bgeu  ? cmp_src1 >= cmp_src2:
-                                 1'b0;
+    assign br_taken_o = op_ncond ? 1'b1:
+                        op_beq   ? src1_i == src2_i:
+                        op_bne   ? src1_i != src2_i:
+                        op_blt   ? $signed(src1_i) < $signed(src2_i):
+                        op_bge   ? $signed(src1_i) >= $signed(src2_i):
+                        op_bltu  ? src1_i < src2_i:
+                        op_bgeu  ? src1_i >= src2_i:
+                                   1'b0;
 
-    assign br_dest = br_base + br_offset;
+    assign dest_o = base_i + offset_i;
 
 
 endmodule
