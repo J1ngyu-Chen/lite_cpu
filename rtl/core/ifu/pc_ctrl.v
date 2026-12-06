@@ -1,72 +1,34 @@
 `include "../../define.vh"
 
 module pc_ctrl(
-    input clk,
-    input rst_n,
+    input         pred_taken_i,
+    input  [31:0] pred_target_i,
 
-    input  op_jal,
-    input  op_jalr,
-    input  op_branch,
-    input  branch_taken,
-    input  mispredict,
+    input         exu_valid_i,
+    input         exu_branch_taken_i,
+    input  [31:0] exu_branch_target_i,
+    input  [31:0] exu_pc_seq_i,
+    input         exu_pred_taken_i,
+    input  [31:0] exu_pred_target_i,
+
     input  [31:0] pc_cur,
-    input  [31:0] base, offset,
     output [31:0] pc_next
 );
-    
-    wire cnt_done;
-    wire cnt_clear = op_jalr & cnt_done;
-    pc_ctrl_cnt cnt(clk, rst_n, cnt_clear, cnt_done);
 
+    wire mispredict = (exu_pred_taken_i  == exu_branch_taken_i) ?
+                      '1 :
+                      (exu_pred_target_i != exu_branch_target_i);
 
-    wire sel0 = (op_jalr & !cnt_done) | mispredict;
-    wire sel1 = op_jalr &  cnt_done;
-    wire sel2 = op_jal  | (op_branch & branch_taken);
+    wire mispredict_valid = mispredict && exu_valid_i;
+
+    wire sel0 = mispredict_valid &&  exu_branch_taken_i;
+    wire sel1 = mispredict_valid && !exu_branch_taken_i;
+    wire sel2 = pred_taken_i;
     
-    assign pc_next = sel0 ? pc_cur:
-                     sel1 ? base   + offset:
-                     sel2 ? pc_cur + offset:
+    assign pc_next = sel0 ? exu_branch_target_i:
+                     sel1 ? exu_pc_seq_i:
+                     sel2 ? pred_target_i:
                             pc_cur + 4;
-
-endmodule
-
-
-module pc_ctrl_cnt (
-    input clk,
-    input rst_n,
-
-    input  clear,
-    output done
-);
-    wire [1:0] cnt_d, cnt_q;
-
-    assign cnt_d = clear ? 2'd0:
-                   done  ? cnt_q:
-                           cnt_q + 1;
-
-    pc_ctrl_cnt_spec_dff cnt_r(clk, rst_n, cnt_d, cnt_q);
-
-    assign done = cnt_q == 2;
-
-endmodule
-
-module pc_ctrl_cnt_spec_dff(
-    input clk,
-    input rst_n,
-
-    input  [1:0] dnxt,
-    output [1:0] qout
-);
-    reg [1:0] qout_r;
-
-    always @(posedge clk or negedge rst_n) begin
-        if (!rst_n)
-            qout_r <= 2'b10;
-        else
-            qout_r <= dnxt;
-    end
-
-    assign qout = qout_r;
 
 endmodule
 

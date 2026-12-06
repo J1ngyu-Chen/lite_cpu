@@ -1,13 +1,19 @@
 `include "../../define.vh"
 
 module pc(
-    input clk,
-    input rst_n,
-    input en,
+    input clk_i,
+    input rst_ni,
     
     input  [31:0] pc_next,
     output [31:0] pc_cur
 );
-    dfflr#(32) pc_r(clk, rst_n, en, pc_next, pc);
+    dffr #(
+        .Width(32)
+     ) dffr (
+        .clk_i,
+        .rst_ni,
+        .d_i   (pc_next),
+        .q_o   (pc_cur)
+    );
 
 endmodule
