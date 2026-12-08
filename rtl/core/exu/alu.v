@@ -15,11 +15,8 @@
  */
 
 module alu(
-    input         valid_i,
     input  [3:0]  op_i,
     input  [31:0] src1_i, src2_i,
-
-    output        valid_o,
     output [31:0] rslt_o
 );
 
@@ -33,8 +30,6 @@ module alu(
     wire op_sll  = op_i == 'd7;
     wire op_srl  = op_i == 'd8;
     wire op_sra  = op_i == 'd9;
-
-    assign valid_o = valid_i;
 
     assign rslt_o = op_add  ? src1_i + src2_i:
                     op_sub  ? src1_i - src2_i:

@@ -1,24 +1,23 @@
 `include "../../define.vh"
 
 module ifetch(
-    input clk,
-    input rst_n,
-    input en,
+    input clk_i,
+    input rst_ni,
 
-    input  [31:0] pc_cur,
+    input  [31:0] pc_cur_i,
 
     // Memory Request
-    output        mem_req_valid,
-    input         mem_req_ready,
-    output [31:0] mem_req_addr,
+    input         mem_req_ready_i,
+    output        mem_req_valid_o,
+    output [31:0] mem_req_addr_o,
 
     // Memory Response
-    input         mem_rsp_valid,
-    output        mem_rsp_ready,
-    input  [31:0] mem_rsp_rdata,
-    input         mem_rsp_error,
+    output        mem_rsp_ready_o,
+    input         mem_rsp_valid_i,
+    input  [31:0] mem_rsp_rdata_i,
+    input         mem_rsp_error_i,
 
-    output [31:0] instr
+    output [31:0] instr_o
 );
 
 endmodule

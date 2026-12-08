@@ -4,19 +4,30 @@ module ifu (
     input clk_i,
     input rst_ni,
 
-    input         exu_valid_i,
-    input         exu_branch_taken_i,
-    input  [31:0] exu_branch_target_i,
-    input  [31:0] exu_pc_seq_i,
-    input         exu_pred_taken_i,
-    input  [31:0] exu_pred_target_i,
+    output idu_flush_o,
+    output idu_stall_o,
+    output exu_flush_o,
+    output exu_stall_o,
 
-    output [4:0]  rf_raddr_o,
-    input  [31:0] rf_rdata_i,
+    input         fb_valid_i,
+    input  [31:0] fb_pc_seq_i,
+    input         fb_pred_taken_i,
+    input  [31:0] fb_pred_target_i,
+    input         fb_actual_taken_i,
+    input  [31:0] fb_actual_target_i,
 
-    output [31:0] instr
+    output [4:0]  rs1_addr_o,
+    input  [31:0] rs1_data_i,
+
+    input         idu_ready_i,
+    output        idu_valid_o,
+    output [31:0] idu_instr_o,
+    output [31:0] idu_pc_o,
+    output        idu_pred_taken_o,
+    output [31:0] idu_pred_target_o
 );
 
+    wire [31:0] instr;
     wire dec_rvop_jal;
     wire dec_rvop_jalr;
     wire dec_rvop_branch;
@@ -29,18 +40,17 @@ module ifu (
     wire [31:0] pc_next;
 
     ifetch ifetch (
-        .clk          (clk),
-        .rst_n        (rst_n),
-        .en           (en),
-        .pc_cur       (pc_cur),
-        .mem_req_valid(mem_req_valid),
-        .mem_req_ready(mem_req_ready),
-        .mem_req_addr (mem_req_addr),
-        .mem_rsp_valid(mem_rsp_valid),
-        .mem_rsp_ready(mem_rsp_ready),
-        .mem_rsp_rdata(mem_rsp_rdata),
-        .mem_rsp_error(mem_rsp_error),
-        .instr        (instr)
+        .clk_i,
+        .rst_ni,
+        .pc_cur_i       (pc_cur),
+        .mem_req_valid_o(mem_req_valid),
+        .mem_req_ready_i(mem_req_ready),
+        .mem_req_addr_o (mem_req_addr),
+        .mem_rsp_valid_i(mem_rsp_valid),
+        .mem_rsp_ready_o(mem_rsp_ready),
+        .mem_rsp_rdata_i(mem_rsp_rdata),
+        .mem_rsp_error_i(mem_rsp_error),
+        .instr_o        (instr)
     );
 
     ifdec ifdec (
@@ -48,38 +58,80 @@ module ifu (
         .dec_rvop_jal_o   (dec_rvop_jal),
         .dec_rvop_jalr_o  (dec_rvop_jalr),
         .dec_rvop_branch_o(dec_rvop_branch),
-        .rs1_addr_o       (rf_raddr_o),
+        .rs1_addr_o       (rs1_addr_o),
         .imm_o            (imm)
     );
 
-    wire [31:0] bpu_base = dec_rvop_jalr ? rf_rdata_i : imm;
-    wire        bpu_req_valid = dec_rvop_jal && dec_rvop_jalr && dec_rvop_branch;
+    wire [31:0] bpu_base = dec_rvop_jalr ? rs1_data_i : pc_cur;
+
     bpu bpu (
-        .valid_i      (bpu_req_valid),
         .base_i       (bpu_base),
         .offset_i     (imm),
         .pred_taken_o (pred_taken),
         .pred_target_o(pred_target)
     );
 
-    pc_ctrl pc_ctrl (
-        .pred_taken_i       (pred_taken),
-        .pred_target_i      (pred_target),
-        .exu_valid_i        (exu_valid_i),
-        .exu_branch_taken_i (exu_branch_taken_i),
-        .exu_branch_target_i(exu_branch_target_i),
-        .exu_pc_seq_i       (exu_pc_seq_i),
-        .exu_pred_taken_i   (exu_pred_taken_i),
-        .exu_pred_target_i  (exu_pred_target_i),
-        .pc_cur             (pc_cur),
-        .pc_next            (pc_next)
+    wire pred_valid = dec_rvop_jal && dec_rvop_jalr && dec_rvop_branch;
+
+    ctrl ctrl (
+        .pc_cur_i         (pc_cur),
+
+        .pred_valid_i     (pred_valid),
+        .pred_taken_i     (pred_taken),
+        .pred_target_i    (pred_target),
+
+        .fb_valid_i,
+        .fb_pc_seq_i,
+        .fb_pred_taken_i,
+        .fb_pred_target_i,
+        .fb_actual_taken_i,
+        .fb_actual_target_i,
+
+        .pc_next_o(pc_next),
+
+        .idu_flush_o,
+        .idu_stall_o,
+        .exu_flush_o,
+        .exu_stall_o
     );
 
     pc pc (
         .clk_i,
         .rst_ni,
-        .pc_next(pc_next),
-        .pc_cur (pc_cur)
+        .pc_next_i(pc_next),
+        .pc_cur_o (pc_cur)
+    );
+
+    assign idu_pc_o = pc_cur;
+
+    //////////////
+    // Pipeline //
+    //////////////
+    dffr #(
+        .Width(32)
+    ) instr_r (
+        .clk_i,
+        .rst_ni,
+        .d_i   (instr),
+        .q_o   (idu_instr_o)
+    );
+
+    dffr #(
+        .Width(1)
+    ) pred_taken_r (
+        .clk_i,
+        .rst_ni,
+        .d_i   (pred_taken),
+        .q_o   (idu_pred_taken_o)
+    );
+
+    dffr #(
+        .Width(32)
+    ) pred_target_r (
+        .clk_i,
+        .rst_ni,
+        .d_i   (pred_target),
+        .q_o   (idu_pred_target_o)
     );
     
 endmodule

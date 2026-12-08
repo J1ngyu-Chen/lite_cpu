@@ -16,12 +16,12 @@ module lsu(
     input clk_i,
     input rst_ni,
 
-    input         valid_i,
+    input         req_valid_i,
     input  [3:0]  op_i,
     input  [31:0] base_i, offset_i,
     input  [31:0] sdata_i,
 
-    output        valid_o,
+    output        rsp_valid_o,
     output [31:0] ldata_o,
     
     // Memory Request
@@ -63,11 +63,11 @@ module lsu(
                                      4'b0000;
 
     assign ldata_o = op_lb  ? {{24{mem_rsp_rdata_i[7]}}, mem_rsp_rdata_i[7:0]}:
-                  op_lh  ? {{16{mem_rsp_rdata_i[15]}}, mem_rsp_rdata_i[15:0]}:
-                  op_lw  ? mem_rsp_rdata_i[31:0]:
-                  op_lbu ? {24'd0, mem_rsp_rdata_i[7:0]}:
-                  op_lhu ? {16'd0, mem_rsp_rdata_i[15:0]}:
-                           32'b0;
+                     op_lh  ? {{16{mem_rsp_rdata_i[15]}}, mem_rsp_rdata_i[15:0]}:
+                     op_lw  ? mem_rsp_rdata_i[31:0]:
+                     op_lbu ? {24'd0, mem_rsp_rdata_i[7:0]}:
+                     op_lhu ? {16'd0, mem_rsp_rdata_i[15:0]}:
+                              '0;
 
 
 endmodule

@@ -2,42 +2,53 @@ module exu(
     input clk_i,
     input rst_ni,
 
-    input [4:0] rs1_addr_i,
-    input [4:0] rs2_addr_i,
-    
-    input [31:0] imm_i, pc_i,
+    // Pipeline control
+    input flush_i,
+    input stall_i,
 
-    input       rd_wen_i,
-    input [4:0] rd_addr_i,
-
-    input [1:0] fu_type_i,
-
-    input        alu_req_valid_i,
-    input  [3:0] alu_op_i,
-    input  [1:0] alu_src1_sel_i,
-    input  [1:0] alu_src2_sel_i,
-
-    input        bru_req_valid_i,
-    input  [2:0] bru_op_i,
+    // Instruction information
+    output       req_ready_o,
+    input        req_valid_i,
+    input [31:0] pc_i,
+    input        pred_taken_i,
+    input [31:0] pred_target_i,
+    input [31:0] imm_i,
+    input [4:0]  rs1_addr_i,
+    input [4:0]  rs2_addr_i,
+    input        rd_wen_i,
+    input [4:0]  rd_addr_i,
+    input [1:0]  fu_type_i,
+    input [3:0]  alu_op_i,
+    input        alu_src1_sel_i,
+    input        alu_src2_sel_i,
+    input [2:0]  bru_op_i,
     input        bru_base_sel_i,
+    input [3:0]  lsu_op_i,
 
-    input        lsu_req_valid_i,
-    input  [3:0] lsu_op_i,
+    // Direct register file access 
+    input  [4:0]  rf_raddr_i,
+    output [31:0] rf_rdata_o,
 
-    output [31:0] pc_seq,
-    output        branch_taken,
-    output [31:0] branch_target,
+    // Self -> IFU
+    output        ifu_req_valid_o,
+    output [31:0] ifu_pc_seq_o,
+    output        ifu_pred_taken_o,
+    output [31:0] ifu_pred_target_o,
+    output        ifu_actual_taken_o,
+    output [31:0] ifu_actual_target_o
 
-    input  [4:0]  rf_spec_raddr_i,
-    output [31:0] rf_spec_rdata_o
 );
 
     wire [31:0] rs1_data, rs2_data, rd_data;
+    wire [31:0] pc_seq;
+    
+    assign ifu_pred_taken_o = pred_taken_i;
+    assign ifu_pred_target_o = pred_target_i;
+    assign ifu_pc_seq_o = pc_seq;
 
-    wire alu_rsp_valid;
-    wire bru_rsp_valid;
-    wire lsu_rsp_valid;
-
+    ///////////////////
+    // Register File //
+    ///////////////////
     regfile regfile (
         .clk_i,
         .rst_ni,
@@ -48,63 +59,59 @@ module exu(
         .rdata1_o    (rs1_data),
         .raddr2_i    (rs2_addr_i),
         .rdata2_o    (rs2_data),
-        .raddr_spec_i(rf_spec_raddr_i),
-        .rdata_spec_o(rf_spec_rdata_o)
+        .raddr_spec_i(rf_raddr_i),
+        .rdata_spec_o(rf_rdata_o)
     );
 
-    wire        alu_src1_sel_pc  = alu_src1_sel_i == 'd1;
-    wire [31:0] alu_src1         = alu_src1_sel_pc  ? pc_i : rs1_data;
-
-    wire        alu_src2_sel_imm = alu_src2_sel_i == 'd1;
-    wire [31:0] alu_src2         = alu_src2_sel_imm ? imm_i : rs2_data;
-
+    /////////
+    // ALU //
+    /////////
+    wire [31:0] alu_src1 = (alu_src1_sel_i == 'd0) ? rs1_data : pc_i;
+    wire [31:0] alu_src2 = (alu_src2_sel_i == 'd0) ? rs2_data : imm_i;
     wire [31:0] alu_rslt;
 
     alu alu (
-        .valid_i(alu_req_valid_i),
         .op_i   (alu_op_i),
         .src1_i (alu_src1),
         .src2_i (alu_src2),
-        .valid_o(alu_rsp_valid),
         .rslt_o (alu_rslt)
     );
 
-
-    wire        bru_base_sel_pc = bru_base_sel_i == 'd1;
-    wire [31:0] bru_base        = bru_base_sel_pc  ? pc_i : rs1_data;
-
-
-    wire [31:0] bru_pc_seq;
-    wire        bru_taken;
-    wire [31:0] bru_target;
+    /////////
+    // BRU //
+    /////////
+    wire [31:0] bru_base = (bru_base_sel_i == 'd0) ? rs1_data : pc_i;
 
     bru bru (
-        .valid_i (bru_req_valid_i),
         .op_i    (bru_op_i),
         .cmp1_i  (rs1_data),
         .cmp2_i  (rs2_data),
-        .pc_i,
+        .pc_i    (pc_i),
         .base_i  (bru_base),
         .offset_i(imm_i),
-        .valid_o (bru_rsp_valid),
         .pc_seq_o(pc_seq),
-        .taken_o (branch_taken),
-        .target_o(branch_target)
+        .taken_o (ifu_actual_taken_o),
+        .target_o(ifu_actual_target_o)
     );
 
+    assign ifu_req_valid_o = fu_type_i == 'd1;
+    assign ifu_pc_seq_o = pc_seq;
 
-
+    /////////
+    // LSU //
+    /////////
+    wire lsu_req_valid = req_valid_i && (fu_type_i == 'd2);
     wire [31:0] lsu_ldata;
 
     lsu lsu (
         .clk_i,
         .rst_ni,
-        .valid_i        (lsu_req_valid_i),
+        .req_valid_i    (lsu_req_valid),
         .op_i           (lsu_op_i),
         .base_i         (rs1_data),
         .offset_i       (imm_i),
         .sdata_i        (rs2_data),
-        .valid_o        (lsu_rsp_valid),
+        .rsp_valid_o    (lsu_rsp_valid),
         .ldata_o        (lsu_ldata),
         .mem_req_ready_i(lsu_mem_req_ready),
         .mem_req_valid_o(lsu_mem_req_valid),
@@ -118,11 +125,16 @@ module exu(
         .mem_rsp_error_i(lsu_mem_rsp_error)
     );
 
+    /////////////////
+    // Direct Path //
+    /////////////////
     wire [31:0] direct_path = imm_i;
 
-    assign rd_data = alu_rsp_valid ? alu_rslt:
-                     bru_rsp_valid ? bru_pc_seq:
-                     lsu_rsp_valid ? lsu_ldata:
-                     direct_valid  ? direct_path:
-                                     'd0;
+    ////////////////////////////////
+    // Arbiter of Write Back Data //
+    ////////////////////////////////
+
+    assign rd_data = fu_type_i == 'd0 ? alu_rslt  :
+                     fu_type_i == 'd1 ? pc_seq    :
+                     fu_type_i == 'd2 ? lsu_ldata : direct_path;
 endmodule
