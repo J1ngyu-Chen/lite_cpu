@@ -8,18 +8,23 @@ module idu(
     input stall_i,
     input flush_i,
 
-    // Request
-    output       req_ready_o,
-    input        req_valid_i,
-    input [31:0] instr_i,
-    input [31:0] pc_i,
+    // Pipeline input
+    output        in_ready_o,
+    input         in_valid_i,
+    input  [31:0] instr_i,
+    input  [31:0] pc_i,
+    input         pred_taken_i,
+    input  [31:0] pred_target_i,
 
-    // Response
-    input         rsp_ready_i,
-    output        rsp_valid_o,
+    // Pipeline output
+    input         out_ready_i,
+    output        out_valid_o,
     output [31:0] pc_o,
+    output        pred_taken_o,
+    output [31:0] pred_target_o,
     output [31:0] imm_o,
-    output [4:0]  rs1_addr_o, rs2_addr_o,
+    output [4:0]  rs1_addr_o, 
+    output [4:0]  rs2_addr_o,
     output        rd_wen_o,
     output [4:0]  rd_addr_o,
     output [1:0]  fu_type_o,
@@ -191,21 +196,15 @@ module idu(
     wire       rd_wen_d = instr_type_r || instr_type_i || instr_type_u || instr_type_j;
     wire [4:0] rd_addr_d = rd;
 
-    /////////////////////////
-    // Control of Valid //
-    /////////////////////////
-    assign req_ready_o = (!rsp_valid_o || rsp_ready_i) && ~stall_i;
-    wire ppl_lden = req_valid_i && req_ready_o;
-
-    wire instr_valid_d = req_valid_i && !flush_i;
-
+    ///////////////////////
+    // Choice of FU Type //
+    ///////////////////////
     wire       fu_type_alu = rvop_op & rvop_auipc;
     wire       fu_type_bru = rvop_jal && rvop_jalr && rvop_branch;
     wire       fu_type_lsu = rvop_load && rvop_store;
     wire [1:0] fu_type_d = fu_type_alu ? 'd0 :
                            fu_type_bru ? 'd1 :
                            fu_type_lsu ? 'd2 : 'd3;
-
 
     ///////////////////////////////////////////
     // Determination of ALU Datapath Control //
@@ -280,20 +279,62 @@ module idu(
                           lsu_op_sw  ? 4'b1010:
                                        4'b0000;
 
+    //////////////
+    // Pipeline //
+    //////////////
+    assign in_ready_o = (!out_valid_o || out_ready_i) && ~stall_i;
+    wire pipe_lden = in_valid_i && in_ready_o;
 
+    wire valid_d = in_valid_i && !flush_i;
 
-    dfflr #(1) instr_valid_r(
+    dfflr #(1) valid_r(
         .clk_i,
         .rst_ni,
-        .lden_i(ppl_lden),
-        .d_i   (instr_valid_d),
-        .q_o   (rsp_valid_o)
+        .lden_i(pipe_lden),
+        .d_i   (valid_d),
+        .q_o   (out_valid_o)
     ); 
+
+    dfflr #(32) pc_r(
+        .clk_i,
+        .rst_ni,
+        .lden_i(pipe_lden),
+        .d_i   (pc_i),
+        .q_o   (pc_o)
+    );
+
+    dfflr #(
+        .Width(1)
+    ) pred_taken_r (
+        .clk_i,
+        .rst_ni,
+        .lden_i(pipe_lden),
+        .d_i   (pred_taken_i),
+        .q_o   (pred_taken_o)
+    );
+
+    dfflr #(
+        .Width(32)
+    ) pred_target_r (
+        .clk_i,
+        .rst_ni,
+        .lden_i(pipe_lden),
+        .d_i   (pred_target_i),
+        .q_o   (pred_target_o)
+    );
+
+    dfflr #(32) imm_r(
+        .clk_i,
+        .rst_ni,
+        .lden_i(pipe_lden),
+        .d_i   (imm_d),
+        .q_o   (imm_o)
+    );
 
     dfflr #(5) rs1_addr_r(
         .clk_i,
         .rst_ni,
-        .lden_i(ppl_lden),
+        .lden_i(pipe_lden),
         .d_i   (rs1_addr_d),
         .q_o   (rs1_addr_o)
     );
@@ -301,31 +342,15 @@ module idu(
     dfflr #(5) rs2_addr_r(
         .clk_i,
         .rst_ni,
-        .lden_i(ppl_lden),
+        .lden_i(pipe_lden),
         .d_i   (rs2_addr_d),
         .q_o   (rs2_addr_o)
-    );
-
-    dfflr #(32) imm_r(
-        .clk_i,
-        .rst_ni,
-        .lden_i(ppl_lden),
-        .d_i   (imm_d),
-        .q_o   (imm_o)
-    );
-
-    dfflr #(32) pc_r(
-        .clk_i,
-        .rst_ni,
-        .lden_i(ppl_lden),
-        .d_i   (pc_i),
-        .q_o   (pc_o)
     );
 
     dfflr #(1) rd_wen_r(
         .clk_i,
         .rst_ni,
-        .lden_i(ppl_lden),
+        .lden_i(pipe_lden),
         .d_i   (rd_wen_d),
         .q_o   (rd_wen_o)
     );
@@ -333,7 +358,7 @@ module idu(
     dfflr #(5) rd_addr_r(
         .clk_i,
         .rst_ni,
-        .lden_i(ppl_lden),
+        .lden_i(pipe_lden),
         .d_i   (rd_addr_d),
         .q_o   (rd_addr_o)
     );
@@ -341,7 +366,7 @@ module idu(
     dfflr #(2) fu_type_r(
         .clk_i,
         .rst_ni,
-        .lden_i(ppl_lden),
+        .lden_i(pipe_lden),
         .d_i   (fu_type_d),
         .q_o   (fu_type_o)
     );
@@ -349,7 +374,7 @@ module idu(
     dfflr #(4) alu_op_r (
         .clk_i,
         .rst_ni,
-        .lden_i(ppl_lden),
+        .lden_i(pipe_lden),
         .d_i   (alu_op_d),
         .q_o   (alu_op_o)
     );
@@ -357,7 +382,7 @@ module idu(
     dfflr #(1) alu_src1_sel_r (
         .clk_i,
         .rst_ni,
-        .lden_i(ppl_lden),
+        .lden_i(pipe_lden),
         .d_i   (alu_src1_sel_d),
         .q_o   (alu_src1_sel_o)
     );
@@ -365,7 +390,7 @@ module idu(
     dfflr #(1) alu_src2_sel_r (
         .clk_i,
         .rst_ni,
-        .lden_i(ppl_lden),
+        .lden_i(pipe_lden),
         .d_i   (alu_src2_sel_d),
         .q_o   (alu_src2_sel_o)
     );
@@ -373,7 +398,7 @@ module idu(
     dfflr #(3) bru_op_r (
         .clk_i,
         .rst_ni,
-        .lden_i(ppl_lden),
+        .lden_i(pipe_lden),
         .d_i   (bru_op_d),
         .q_o   (bru_op_o)
     );
@@ -381,7 +406,7 @@ module idu(
     dfflr #(1) bru_base_r (
         .clk_i,
         .rst_ni,
-        .lden_i(ppl_lden),
+        .lden_i(pipe_lden),
         .d_i   (bru_base_sel_d),
         .q_o   (bru_base_sel_o)
     );
@@ -389,7 +414,7 @@ module idu(
     dfflr #(4) lsu_op_r (
         .clk_i,
         .rst_ni,
-        .lden_i(ppl_lden),
+        .lden_i(pipe_lden),
         .d_i   (lsu_op_d),
         .q_o   (lsu_op_o)
     );

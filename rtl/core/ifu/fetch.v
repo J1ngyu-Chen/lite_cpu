@@ -1,6 +1,6 @@
 `include "../../define.vh"
 
-module ifetch(
+module fetch(
     input clk_i,
     input rst_ni,
 

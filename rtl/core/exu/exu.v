@@ -6,9 +6,13 @@ module exu(
     input flush_i,
     input stall_i,
 
-    // Instruction information
-    output       req_ready_o,
-    input        req_valid_i,
+    // Direct register file access 
+    input  [4:0]  rf_raddr_i,
+    output [31:0] rf_rdata_o,
+
+    // Main data input
+    output       ready_o,
+    input        valid_i,
     input [31:0] pc_i,
     input        pred_taken_i,
     input [31:0] pred_target_i,
@@ -25,26 +29,18 @@ module exu(
     input        bru_base_sel_i,
     input [3:0]  lsu_op_i,
 
-    // Direct register file access 
-    input  [4:0]  rf_raddr_i,
-    output [31:0] rf_rdata_o,
-
-    // Self -> IFU
-    output        ifu_req_valid_o,
-    output [31:0] ifu_pc_seq_o,
-    output        ifu_pred_taken_o,
-    output [31:0] ifu_pred_target_o,
-    output        ifu_actual_taken_o,
-    output [31:0] ifu_actual_target_o
+    // Feedback
+    output        fb_valid_o,
+    output [31:0] fb_pc_seq_o,
+    output        fb_pred_taken_o,
+    output [31:0] fb_pred_target_o,
+    output        fb_actual_taken_o,
+    output [31:0] fb_actual_target_o
 
 );
 
     wire [31:0] rs1_data, rs2_data, rd_data;
     wire [31:0] pc_seq;
-    
-    assign ifu_pred_taken_o = pred_taken_i;
-    assign ifu_pred_target_o = pred_target_i;
-    assign ifu_pc_seq_o = pc_seq;
 
     ///////////////////
     // Register File //
@@ -90,17 +86,14 @@ module exu(
         .base_i  (bru_base),
         .offset_i(imm_i),
         .pc_seq_o(pc_seq),
-        .taken_o (ifu_actual_taken_o),
-        .target_o(ifu_actual_target_o)
+        .taken_o (fb_actual_taken_o),
+        .target_o(fb_actual_target_o)
     );
-
-    assign ifu_req_valid_o = fu_type_i == 'd1;
-    assign ifu_pc_seq_o = pc_seq;
 
     /////////
     // LSU //
     /////////
-    wire lsu_req_valid = req_valid_i && (fu_type_i == 'd2);
+    wire lsu_req_valid = valid_i && (fu_type_i == 'd2);
     wire [31:0] lsu_ldata;
 
     lsu lsu (
@@ -133,8 +126,16 @@ module exu(
     ////////////////////////////////
     // Arbiter of Write Back Data //
     ////////////////////////////////
-
     assign rd_data = fu_type_i == 'd0 ? alu_rslt  :
                      fu_type_i == 'd1 ? pc_seq    :
                      fu_type_i == 'd2 ? lsu_ldata : direct_path;
+
+    //////////////
+    // Feedback //
+    //////////////  
+    assign fb_valid_o = fu_type_i == 'd1;
+    assign fb_pc_seq_o = pc_seq;
+    assign fb_pred_taken_o = pred_taken_i;
+    assign fb_pred_target_o = pred_target_i;
+    
 endmodule
