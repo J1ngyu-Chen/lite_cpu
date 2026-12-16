@@ -58,7 +58,7 @@ module ifu (
 
 
     // Fetch
-    assign fetch_instr_ready = out_ready || !out_valid;
+    assign fetch_instr_ready = rst_n && !pipe_stall && (out_ready || !out_valid);
 
     fetch fetch (
         .pc_ready(fetch_pc_ready),

@@ -68,7 +68,7 @@ module exu(
     logic        lsu_out_valid;
     logic [31:0] lsu_ldata;
 
-    assign in_ready = !stall && lsu_in_ready;
+    assign in_ready = rst_n && !stall && lsu_in_ready;
 
     // Register file
     always_comb begin
@@ -127,7 +127,7 @@ module exu(
     assign fb_pred_target = in_pred_target;
 
     // LSU
-    assign lsu_in_valid  = !flush && in_valid && (in_fu_type == 'd2);
+    assign lsu_in_valid  = !flush && in_valid && (in_fu_type == 'd2); // Bug
     assign lsu_out_ready = !stall;
 
     lsu lsu (

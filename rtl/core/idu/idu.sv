@@ -341,9 +341,9 @@ module idu(
     //////////////
     // Pipeline //
     //////////////
-    assign in_ready = !stall && (out_ready || !out_valid);
+    assign in_ready = rst_n && !stall && (out_ready || !out_valid);
 
-    wire pipe_le = in_valid && in_ready;
+    wire pipe_le = in_ready && in_valid;
 
     wire out_valid_next = !flush && in_valid;
 
