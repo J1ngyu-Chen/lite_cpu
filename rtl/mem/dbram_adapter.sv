@@ -8,14 +8,13 @@ module dbram_adapter #(
 ) (
     input logic clk,
     input logic rst_n,
-
+    
     output logic                      req_ready,
     input  logic                      req_valid,
     input  logic [LocalAddrWidth-1:0] req_addr,
     input  logic                      req_we,
     input  logic [DataBytes-1:0]      req_wstrb,
     input  logic [DataWidth-1:0]      req_wdata,
-
 
     input  logic                      rsp_ready,
     output logic                      rsp_valid,

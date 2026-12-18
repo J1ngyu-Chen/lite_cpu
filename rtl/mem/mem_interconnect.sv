@@ -1,5 +1,6 @@
 module mem_interconnect #(
     parameter PhysAddrWidth = 32,
+    parameter DeviceIdWidth = 1,
     parameter LocalAddrWidth = 18,
     parameter IBramAddrWidth = 16,
     parameter DBramAddrWidth = 16,
@@ -56,53 +57,57 @@ module mem_interconnect #(
 
 );
 
-    logic                      imem_ibram_sel;
+    logic [DeviceIdWidth-1:0]  imem_device_id;
     logic [LocalAddrWidth-1:0] imem_local_addr;
 
+    logic imem_ibram_adapter_req_ready;
+    logic imem_ibram_adapter_req_valid;
 
-    logic                      dmem_dbram_sel;
+    logic imem_ibram_adapter_rsp_ready;
+    logic imem_ibram_adapter_rsp_valid;
+
+    logic [DeviceIdWidth-1:0]  dmem_device_id;
     logic [LocalAddrWidth-1:0] dmem_local_addr;
 
-    logic ibram_adapter_req_ready;
-    logic ibram_adapter_req_valid;
-    logic ibram_adapter_rsp_ready;
-    logic ibram_adapter_rsp_valid;
+    logic dmem_dbram_adapter_req_ready;
+    logic dmem_dbram_adapter_req_valid;
 
-    assign imem_req_ready = imem_ibram_sel && ibram_adapter_req_ready;
-    assign imem_rsp_valid = ibram_adapter_rsp_valid;
+    logic dmem_dbram_adapter_rsp_ready;
+    logic dmem_dbram_adapter_rsp_valid;
 
     mem_decoder #(
         .PhysAddrWidth (32),
-        .OffsetWidth   (18)
+        .DeviceIdWidth (1),
+        .LocalAddrWidth(18)
     ) imem_decoder (
         .phys_addr (imem_req_addr),
-        .ibram_sel (imem_ibram_sel),
-        .dbram_sel (),
+        .device_id (imem_device_id),
         .local_addr(imem_local_addr)
     );
 
-    mem_decoder #(
-        .PhysAddrWidth (32),
-        .OffsetWidth   (18)
-    ) dmem_decoder (
-        .phys_addr (dmem_req_addr),
-        .ibram_sel (),
-        .dbram_sel (dmem_dbram_sel),
-        .local_addr(dmem_local_addr)
+    imem_router imem_router (
+        .imem_req_ready         (imem_req_ready),
+        .imem_req_valid         (imem_req_valid),
+        .imem_rsp_ready         (imem_rsp_ready),
+        .imem_rsp_valid         (imem_rsp_valid),
+        .device_id              (imem_device_id),
+        .ibram_adapter_req_ready(imem_ibram_adapter_req_ready),
+        .ibram_adapter_req_valid(imem_ibram_adapter_req_valid),
+        .ibram_adapter_rsp_ready(imem_ibram_adapter_rsp_ready),
+        .ibram_adapter_rsp_valid(imem_ibram_adapter_rsp_valid)
     );
 
-    assign ibram_adapter_req_valid = imem_ibram_sel && imem_req_valid;
     ibram_adapter #(
         .IBramAddrWidth(DBramAddrWidth),
         .DataWidth     (DataWidth)
     ) ibram_adapter (
         .clk        (clk),
         .rst_n      (rst_n),
-        .req_ready  (ibram_adapter_req_ready),
-        .req_valid  (ibram_adapter_req_valid),
+        .req_ready  (imem_ibram_adapter_req_ready),
+        .req_valid  (imem_ibram_adapter_req_valid),
         .req_addr   (imem_local_addr),
-        .rsp_ready  (imem_rsp_ready),
-        .rsp_valid  (imem_rsp_valid),
+        .rsp_ready  (imem_ibram_adapter_rsp_ready),
+        .rsp_valid  (imem_ibram_adapter_rsp_valid),
         .rsp_rdata  (imem_rsp_rdata),
         .rsp_error  (imem_rsp_error),
         .ibram_clk  (ibram_clk),
@@ -114,23 +119,51 @@ module mem_interconnect #(
         .ibram_wdata(ibram_wdata)
     );
 
-    wire dbram_adapter_req_valid = dmem_dbram_sel && dmem_req_valid; // Bug
+    mem_decoder #(
+        .PhysAddrWidth (32),
+        .DeviceIdWidth (1),
+        .LocalAddrWidth(18)
+    ) dmem_decoder (
+        .phys_addr (dmem_req_addr),
+        .device_id (dmem_device_id),
+        .local_addr(dmem_local_addr)
+    );
+
+    dmem_router dmem_router (
+        .clk                    (clk),
+        .rst_n                  (rst_n),
+
+        .dmem_req_ready         (dmem_req_ready),
+        .dmem_req_valid         (dmem_req_valid),
+        .dmem_rsp_ready         (dmem_rsp_ready),
+        .dmem_rsp_valid         (dmem_rsp_valid),
+
+        .device_id              (dmem_device_id),
+
+        .dbram_adapter_req_ready(dmem_dbram_adapter_req_ready),
+        .dbram_adapter_req_valid(dmem_dbram_adapter_req_valid),
+        .dbram_adapter_rsp_ready(dmem_dbram_adapter_rsp_ready),
+        .dbram_adapter_rsp_valid(dmem_dbram_adapter_rsp_valid)
+    );
+
     dbram_adapter #(
         .DBramAddrWidth(DBramAddrWidth),
         .DataWidth     (DataWidth)
      ) dbram_adapter (
         .clk        (clk),
         .rst_n      (rst_n),
-        .req_ready  (dmem_req_ready),
-        .req_valid  (dbram_adapter_req_valid),
+
+        .req_ready  (dmem_dbram_adapter_req_ready),
+        .req_valid  (dmem_dbram_adapter_req_valid),
         .req_addr   (dmem_local_addr),
         .req_we     (dmem_req_we),
         .req_wstrb  (dmem_req_wstrb),
         .req_wdata  (dmem_req_wdata),
-        .rsp_ready  (dmem_rsp_ready),
-        .rsp_valid  (dmem_rsp_valid),
+        .rsp_ready  (dmem_dbram_adapter_rsp_ready),
+        .rsp_valid  (dmem_dbram_adapter_rsp_valid),
         .rsp_rdata  (dmem_rsp_rdata),
         .rsp_error  (dmem_rsp_error),
+
         .dbram_clk  (dbram_clk),
         .dbram_en   (dbram_en),
         .dbram_addr (dbram_addr),
