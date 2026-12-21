@@ -1,11 +1,11 @@
 module mem_interconnect #(
+    parameter  DataWidth = 32,
     parameter PhysAddrWidth = 32,
     parameter DeviceIdWidth = 1,
     parameter LocalAddrWidth = 18,
     parameter IBramAddrWidth = 16,
     parameter DBramAddrWidth = 16,
 
-    parameter  DataWidth = 32,
     localparam ByteWidth = 8,
     localparam DataBytes = DataWidth / ByteWidth
 ) (

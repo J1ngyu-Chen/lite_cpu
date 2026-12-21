@@ -1,5 +1,3 @@
-`include "../../define.svh"
-
 module idu(
     input logic clk,
     input logic rst_n,

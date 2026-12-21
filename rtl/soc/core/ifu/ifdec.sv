@@ -1,5 +1,3 @@
-`include "../../define.svh"
-
 module ifdec(
     input logic [31:0] instr,
 

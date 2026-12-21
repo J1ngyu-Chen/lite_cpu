@@ -1,0 +1,40 @@
+# Read RTL
+read_slang --std 1800-2017 --top soc \
+    rtl/general/fifo.sv \
+    rtl/general/bram.sv \
+    rtl/global/addr_pkg.sv \
+    rtl/global/alu_pkg.sv \
+    rtl/global/data_pkg.sv \
+    rtl/soc/core/exu/alu.sv \
+    rtl/soc/core/exu/bru.sv \
+    rtl/soc/core/exu/exu.sv \
+    rtl/soc/core/exu/lsu.sv \
+    rtl/soc/core/exu/regfile.sv \
+    rtl/soc/core/idu/idu.sv \
+    rtl/soc/core/ifu/bpu.sv \
+    rtl/soc/core/ifu/ctrl.sv \
+    rtl/soc/core/ifu/fetch.sv \
+    rtl/soc/core/ifu/ifdec.sv \
+    rtl/soc/core/ifu/ifu.sv \
+    rtl/soc/core/core.sv \
+    rtl/soc/mem/dbram_adapter.sv \
+    rtl/soc/mem/dmem_router.sv \
+    rtl/soc/mem/ibram_adapter.sv \
+    rtl/soc/mem/imem_router.sv \
+    rtl/soc/mem/mem_decoder.sv \
+    rtl/soc/mem/mem_interconnect.sv \
+    rtl/soc/soc.sv
+
+# Elaborate design
+hierarchy -check -top soc
+
+# Synthesis for Xilinx 7-Series
+synth_xilinx -family xc7 -top soc
+
+# Check and report
+check
+stat
+
+# Export netlist
+write_verilog build/soc_netlist.v
+write_json build/soc.json

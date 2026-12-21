@@ -1,5 +1,3 @@
-`include "../../define.svh"
-
 /*
     0000 lb
     0001 lh
@@ -12,6 +10,10 @@
 */
 
 module lsu(
+    // Pipeline control
+    input logic flush,
+    input logic stall,
+
     output logic        in_ready,
     input  logic        in_valid,
     input  logic [3:0]  in_op,
@@ -40,8 +42,8 @@ module lsu(
     wire op_sh  = (in_op == 4'b1001);
     wire op_sw  = (in_op == 4'b1010);
 
-    assign in_ready = mem_req_ready;
-    assign mem_req_valid = in_valid;
+    assign in_ready = !stall && mem_req_ready;
+    assign mem_req_valid = !flush && in_valid;
 
     assign mem_rsp_ready = out_ready;
     assign out_valid = mem_rsp_valid;

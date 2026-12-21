@@ -1,13 +1,12 @@
-`include "../../define.svh"
-
 module ifu (
     input logic clk,
     input logic rst_n,
 
     // Pipeline control
     output logic pipe_idu_flush,
+    output logic pipe_idu_stall,
     output logic pipe_exu_flush,
-    output logic pipe_stall,
+    output logic pipe_exu_stall,
 
     // Memory interface
     input  logic        mem_req_ready,
@@ -38,31 +37,52 @@ module ifu (
     input  logic        fb_actual_taken,
     input  logic [31:0] fb_actual_target
 );
-    logic        fetch_pc_ready;
-    logic        fetch_instr_ready;
-    logic        fetch_instr_valid;
+
+    logic pipe_ifu_flush;
+    logic pipe_ifu_stall;
+
+    logic        fetch_in_ready;
+    logic [31:0] fetch_in_pc;
+    logic        fetch_out_ready;
+    logic        fetch_out_valid;
+    logic        fetch_out_fire;
     logic [31:0] instr;
+
+    logic [31:0] bpu_base;
 
     logic rvop_jal;
     logic rvop_jalr;
     logic rvop_branch;
 
+    logic [31:0] pc;
+
     logic [31:0] imm;
 
+    logic        pred_valid;
     logic        pred_taken;
     logic [31:0] pred_target;
 
-    logic [31:0] pc_next;
+    logic pipe_ifu_le;
+    logic out_valid_next;
 
-    logic pipe_ifu_flush;
+    // Handshake
+    assign out_valid_next = !pipe_ifu_flush && fetch_out_valid;
 
+    assign pred_valid = rvop_jal && rvop_jalr && rvop_branch;
 
     // Fetch
-    assign fetch_instr_ready = rst_n && !pipe_stall && (out_ready || !out_valid);
+    assign fetch_out_ready = rst_n && !pipe_ifu_stall && (out_ready || !out_valid);
+    assign fetch_out_fire  = fetch_out_ready && fetch_out_valid;
+
+    // BPU
+    assign bpu_base = rvop_jalr ? rs1_data : out_pc;
+
+    // Pipeline control
+    assign pipe_ifu_le = !pipe_ifu_stall && fetch_out_ready && fetch_out_valid;
 
     fetch fetch (
-        .pc_ready(fetch_pc_ready),
-        .pc(out_pc),
+        .in_ready(fetch_in_ready),
+        .in_pc   (fetch_in_pc),
 
         .mem_req_valid(mem_req_valid),
         .mem_req_ready(mem_req_ready),
@@ -72,9 +92,9 @@ module ifu (
         .mem_rsp_rdata(mem_rsp_rdata),
         .mem_rsp_error(mem_rsp_error),
 
-        .instr_ready(fetch_instr_ready),
-        .instr_valid(fetch_instr_valid),
-        .instr
+        .out_ready(fetch_out_ready),
+        .out_valid(fetch_out_valid),
+        .out_instr(instr)
     );
 
     // IFDec
@@ -87,52 +107,47 @@ module ifu (
         .rs1_addr,
         .imm
     );
-
-    // BPU
-    wire [31:0] base = rvop_jalr ? rs1_data : out_pc;
     
     bpu bpu (
-        .base,
+        .base  (bpu_base),
         .offset(imm),
 
-        .pred_taken,
-        .pred_target
+        .pred_taken (pred_taken),
+        .pred_target(pred_target)
     );
 
     // CTRL
-    wire pred_valid = rvop_jal && rvop_jalr && rvop_branch;
-
     ctrl ctrl (
-        .fetch_pc_ready(fetch_pc_ready),
+        .clk,
+        .rst_n,
 
-        .fb_valid,
-        .fb_pc_seq,
-        .fb_pred_taken,
-        .fb_pred_target,
-        .fb_actual_taken,
-        .fb_actual_target,
+        .fetch_in_ready  (fetch_in_ready),
+        .fetch_in_pc     (fetch_in_pc),
+        .fetch_out_fire  (fetch_out_fire),
 
-        .pred_valid,
-        .pred_taken,
-        .pred_target,
+        .fb_valid        (fb_valid),
+        .fb_pc_seq       (fb_pc_seq),
+        .fb_pred_taken   (fb_pred_taken),
+        .fb_pred_target  (fb_pred_target),
+        .fb_actual_taken (fb_actual_taken),
+        .fb_actual_target(fb_actual_target),
 
-        .pc(out_pc),
-        .pc_next,
+        .pred_valid      (pred_valid),
+        .pred_taken      (pred_taken),
+        .pred_target     (pred_target),
 
-        .pipe_wait(!out_ready),
-
-        .pipe_ifu_flush,
-        .pipe_idu_flush,
-        .pipe_exu_flush,
+        .pc              (pc),
         
-        .pipe_stall
+        .pipe_wait       (!out_ready),
+        .pipe_ifu_flush  (pipe_ifu_flush),
+        .pipe_ifu_stall  (pipe_ifu_stall),
+        .pipe_idu_flush  (pipe_idu_flush),
+        .pipe_idu_stall  (pipe_idu_stall),
+        .pipe_exu_flush  (pipe_exu_flush),
+        .pipe_exu_stall  (pipe_exu_stall)
     );
 
     // Pipeline
-    wire pipe_ifu_le = !pipe_stall && fetch_instr_ready && fetch_instr_valid;
-
-    wire out_valid_next = !pipe_ifu_flush && fetch_instr_valid;
-
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             out_valid <= '0;
@@ -148,7 +163,7 @@ module ifu (
 
             out_instr <= instr;
 
-            out_pc <= pc_next;
+            out_pc <= pc;
 
             out_pred_taken  <= pred_taken;
             out_pred_target <= pred_target;            

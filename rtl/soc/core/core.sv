@@ -26,14 +26,13 @@ module core (
     input  logic        dmem_rsp_error 
 );
 
-    // IFU -> IDU: Pipeline flush control
+    // IFU -> IDU: Pipeline control
     logic ifu_idu__flush;
+    logic ifu_idu__stall;
 
-    // IFU -> EXU: Pipeline flush control
+    // IFU -> EXU: Pipeline control
     logic ifu_exu__flush;
-
-    // Global pipeline stall control
-    logic pipe_stall;
+    logic ifu_exu__stall;
 
     /////////////////////////////////////////////
     // IFU -> EXU: Direct Register File Access //
@@ -98,8 +97,9 @@ module core (
 
         // IFU -> IDU: Pipeline control
         .pipe_idu_flush(ifu_idu__flush),
+        .pipe_idu_stall(ifu_idu__stall),
         .pipe_exu_flush(ifu_exu__flush),
-        .pipe_stall    (pipe_stall),
+        .pipe_exu_stall(ifu_exu__stall),
 
         // Memory interface
         .mem_req_ready(imem_req_ready),
@@ -139,7 +139,7 @@ module core (
 
         // IFU -> IDU: Pipeline control
         .flush(ifu_idu__flush),
-        .stall(pipe_stall),
+        .stall(ifu_idu__stall),
 
         // IFU -> IDU: Main data input
         .in_ready      (ifu_idu__ready),
@@ -183,7 +183,7 @@ module core (
         .clk,
         .rst_n,
         .flush(ifu_exu__flush),
-        .stall(pipe_stall),
+        .stall(ifu_exu__stall),
 
         // IFU -> EXU: Direct register file access
         .rf_raddr(ifu_exu__rs1_addr),

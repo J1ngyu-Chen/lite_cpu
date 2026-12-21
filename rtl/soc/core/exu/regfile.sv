@@ -1,5 +1,3 @@
-`include "../../define.svh"
-
 module regfile(
     input logic clk,
     input logic rst_n,

@@ -1,5 +1,3 @@
-`include "../../define.svh"
-
 /*
     000 nocnd
     001 beq
@@ -10,17 +8,22 @@
     110 bgeu
 */
 
-module bru(
-    input logic [2:0]  op,
-    input logic [31:0] cmp1,
-    input logic [31:0] cmp2,
-    input logic [31:0] pc,
-    input logic [31:0] base,
-    input logic [31:0] offset,
+module bru
+    import data_pkg::DataWidth;
+    import addr_pkg::PhysAddrWidth;
+#(
+    localparam OpWidth = 3
+) (
+    input logic [OpWidth-1:0]       op,
+    input logic [DataWidth-1:0]     cmp1,
+    input logic [DataWidth-1:0]     cmp2,
+    input logic [PhysAddrWidth-1:0] pc,
+    input logic [PhysAddrWidth-1:0] base,
+    input logic [PhysAddrWidth-1:0] offset,
 
-    output logic [31:0] pc_seq,
-    output logic        taken,
-    output logic [31:0] target
+    output logic [PhysAddrWidth-1:0] pc_seq,
+    output logic                     taken,
+    output logic [PhysAddrWidth-1:0] target
 );
 
     assign pc_seq = pc + 'd4;

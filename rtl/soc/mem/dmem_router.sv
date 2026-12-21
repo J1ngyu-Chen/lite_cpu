@@ -8,8 +8,8 @@ module dmem_router (
     input  logic dmem_rsp_ready,
     output logic dmem_rsp_valid,
 
+
     input logic device_id,
-    
 
     input  logic dbram_adapter_req_ready,
     output logic dbram_adapter_req_valid,

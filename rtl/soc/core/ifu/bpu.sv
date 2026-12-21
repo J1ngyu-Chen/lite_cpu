@@ -1,5 +1,3 @@
-`include "../../define.svh"
-
 module bpu(
     input  logic [31:0] base,
     input  logic [31:0] offset,
