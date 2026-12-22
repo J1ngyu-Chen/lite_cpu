@@ -1,8 +1,6 @@
-module mem_decoder #(
-    parameter PhysAddrWidth  = 32,
-    parameter DeviceIdWidth  = 1,
-    parameter LocalAddrWidth = 18
-) (
+module mem_decoder
+  import config_pkg::*;
+(
     input logic [PhysAddrWidth-1:0] phys_addr,
 
     output logic [DeviceIdWidth-1:0]  device_id,

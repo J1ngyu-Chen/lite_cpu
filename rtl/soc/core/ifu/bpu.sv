@@ -1,9 +1,11 @@
-module bpu(
-    input  logic [31:0] base,
-    input  logic [31:0] offset,
+module bpu
+  import config_pkg::*;
+(
+    input  logic [PhysAddrWidth-1:0] base,
+    input  logic [PhysAddrWidth-1:0] offset,
 
-    output logic        pred_taken,
-    output logic [31:0] pred_target
+    output logic                     pred_taken,
+    output logic [PhysAddrWidth-1:0] pred_target
 );
 
     assign pred_taken = $signed(offset) < 'd0;

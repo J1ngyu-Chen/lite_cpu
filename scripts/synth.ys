@@ -1,10 +1,8 @@
 # Read RTL
-read_slang --std 1800-2017 --top soc \
+read_slang --std 1800-2017 -D DEBUG --top soc \
     rtl/general/fifo.sv \
     rtl/general/bram.sv \
-    rtl/global/addr_pkg.sv \
-    rtl/global/alu_pkg.sv \
-    rtl/global/data_pkg.sv \
+    rtl/global/config_pkg.sv \
     rtl/soc/core/exu/alu.sv \
     rtl/soc/core/exu/bru.sv \
     rtl/soc/core/exu/exu.sv \

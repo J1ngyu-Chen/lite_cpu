@@ -1,27 +1,29 @@
-module ctrl(
+module ctrl
+  import config_pkg::*;
+(
     input logic clk,
     input logic rst_n,
 
     // Fetch
-    input  logic        fetch_in_ready,
-    output logic [31:0] fetch_in_pc,
-    input  logic        fetch_out_fire,
+    input  logic                     fetch_in_ready,
+    output logic [PhysAddrWidth-1:0] fetch_in_pc,
+    input  logic                     fetch_out_fire,
 
     // Feeedback
-    input logic        fb_valid,
-    input logic [31:0] fb_pc_seq,    
-    input logic        fb_pred_taken,
-    input logic [31:0] fb_pred_target,
-    input logic        fb_actual_taken,
-    input logic [31:0] fb_actual_target,
+    input logic                     fb_valid,
+    input logic [PhysAddrWidth-1:0] fb_pc_seq,    
+    input logic                     fb_pred_taken,
+    input logic [PhysAddrWidth-1:0] fb_pred_target,
+    input logic                     fb_actual_taken,
+    input logic [PhysAddrWidth-1:0] fb_actual_target,
 
     // Branch predict
-    input logic        pred_valid,
-    input logic        pred_taken,
-    input logic [31:0] pred_target,
+    input logic                     pred_valid,
+    input logic                     pred_taken,
+    input logic [PhysAddrWidth-1:0] pred_target,
 
     // PC
-    output logic [31:0] pc,
+    output logic [PhysAddrWidth-1:0] pc,
 
     // Pipeline
     input  logic pipe_wait,

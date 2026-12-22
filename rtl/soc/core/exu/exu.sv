@@ -1,6 +1,5 @@
 module exu
-    import data_pkg::DataWidth;
-    import addr_pkg::PhysAddrWidth;
+    import config_pkg::*;
 (
     input logic clk,
     input logic rst_n,
@@ -10,27 +9,27 @@ module exu
     input logic stall,
 
     // Direct register file access 
-    input  logic [4:0]           rf_raddr,
-    output logic [DataWidth-1:0] rf_rdata,
+    input  logic [RegFileAddrWidth-1:0] rf_raddr,
+    output logic [DataWidth-1:0]        rf_rdata,
 
     // Main data input
-    output logic                     in_ready,
-    input  logic                     in_valid,
-    input  logic [PhysAddrWidth-1:0] in_pc,
-    input  logic                     in_pred_taken,
-    input  logic [PhysAddrWidth-1:0] in_pred_target,
-    input  logic [DataWidth-1:0]     in_imm,
-    input  logic [4:0]  in_rs1_addr,
-    input  logic [4:0]  in_rs2_addr,
-    input  logic        in_rd_we,
-    input  logic [4:0]  in_rd_addr,
-    input  logic [1:0]  in_fu_type,
-    input  logic [3:0]  in_alu_op,
-    input  logic        in_alu_src1_sel,
-    input  logic        in_alu_src2_sel,
-    input  logic [2:0]  in_bru_op,
-    input  logic        in_bru_base_sel,
-    input  logic [3:0]  in_lsu_op,
+    output logic                        in_ready,
+    input  logic                        in_valid,
+    input  logic [PhysAddrWidth-1:0]    in_pc,
+    input  logic                        in_pred_taken,
+    input  logic [PhysAddrWidth-1:0]    in_pred_target,
+    input  logic [DataWidth-1:0]        in_imm,
+    input  logic [RegFileAddrWidth-1:0] in_rs1_addr,
+    input  logic [RegFileAddrWidth-1:0] in_rs2_addr,
+    input  logic                        in_rd_we,
+    input  logic [RegFileAddrWidth-1:0] in_rd_addr,
+    input  logic [1:0]                  in_fu_type,
+    input  logic [AluOpWidth-1:0]       in_alu_op,
+    input  logic                        in_alu_src1_sel,
+    input  logic                        in_alu_src2_sel,
+    input  logic [BruOpWidth-1:0]       in_bru_op,
+    input  logic                        in_bru_base_sel,
+    input  logic [LsuOpWidth-1:0]       in_lsu_op,
 
     // Feedback
     output logic                     fb_valid,
@@ -46,12 +45,18 @@ module exu
     output logic [PhysAddrWidth-1:0] mem_req_addr,
     output logic                     mem_req_we,
     output logic [DataWidth-1:0]     mem_req_wdata,
-    output logic [3:0]               mem_req_wstrb,
+    output logic [DataBytes-1:0]     mem_req_wstrb,
 
     output logic                  mem_rsp_ready,
     input  logic                  mem_rsp_valid,
     input  logic [DataWidth-1:0]  mem_rsp_rdata,
     input  logic                  mem_rsp_error
+
+`ifdef DEBUG
+    ,
+    output logic [PhysAddrWidth-1:0] debug_pc,
+    output logic [DataWidth-1:0]     debug_regfile[0:31]
+`endif
 );
 
     logic [31:0] rs1_data;
@@ -109,6 +114,10 @@ module exu
         endcase
     end
 
+`ifdef DEBUG
+    assign debug_pc = in_pc;
+`endif
+
     // Register file
     regfile regfile (
         .clk,
@@ -122,6 +131,11 @@ module exu
         .rdata2    (rs2_data),
         .raddr_spec(rf_raddr),
         .rdata_spec(rf_rdata)
+
+`ifdef DEBUG
+        ,
+        .debug_regfile(debug_regfile)
+`endif
     );
 
     // ALU

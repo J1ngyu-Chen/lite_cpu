@@ -1,11 +1,6 @@
-module dbram_adapter #(
-    parameter  LocalAddrWidth = 18,
-    parameter  DBramAddrWidth = 16,
-    parameter  DataWidth      = 32,
-
-    localparam ByteWidth = 8,
-    localparam DataBytes = DataWidth / ByteWidth
-) (
+module dbram_adapter
+  import config_pkg::*;
+(
     input logic clk,
     input logic rst_n,
     

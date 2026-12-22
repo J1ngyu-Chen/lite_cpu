@@ -1,12 +1,15 @@
-module ifdec(
-    input logic [31:0] instr,
+module ifdec
+  import config_pkg::*;
+(
+    input logic [InstrWidth-1:0] instr,
 
     output logic rvop_jal,
     output logic rvop_jalr,
     output logic rvop_branch,
 
-    output logic [4:0]  rs1_addr,
-    output logic [31:0] imm
+    output logic [RegFileAddrWidth-1:0] rs1_addr,
+    
+    output logic [DataWidth-1:0] imm
 );
 
     wire [6:0] opcode = instr[6:0];

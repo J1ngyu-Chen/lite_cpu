@@ -1,52 +1,49 @@
 // Use 256 KiB BRAM for instructions, 256 KiB BRAM for data.
 // Local address width is 18. Bits above Bit 17 are field for selection. 
 
-module soc (
+module soc
+    import config_pkg::*;
+(
     input logic clk,
-    input logic rst_n,
-    output logic [31:0] debug_pc
+    input logic rst_n
+
+`ifdef DEBUG
+    ,
+    output logic [PhysAddrWidth-1:0] debug_pc,
+    output logic [DataWidth-1:0]     debug_regfile[0:RegFileSize-1]
+`endif
 );
 
-    localparam DataWidth = 32;
-    localparam ByteWidth = 8;
-    localparam DataBytes = DataWidth / ByteWidth;
-
-    localparam PhysAddrWidth  = 32;
-    localparam DeviceIdWidth  = 1;
-    localparam LocalAddrWidth = 18;
-    localparam IBramAddrWidth = 16;
-    localparam DBramAddrWidth = 16;
-
     // I-Memory interface
-    logic        imem_req_ready;
-    logic        imem_req_valid;
-    logic [31:0] imem_req_addr;
+    logic                     imem_req_ready;
+    logic                     imem_req_valid;
+    logic [PhysAddrWidth-1:0] imem_req_addr;
 
-    logic        imem_rsp_ready;
-    logic        imem_rsp_valid;
-    logic [31:0] imem_rsp_rdata;
-    logic        imem_rsp_error; 
+    logic                     imem_rsp_ready;
+    logic                     imem_rsp_valid;
+    logic [InstrWidth-1:0]    imem_rsp_rdata;
+    logic                     imem_rsp_error; 
 
     // D-Memory interface
-    logic        dmem_req_ready;
-    logic        dmem_req_valid;
-    logic [31:0] dmem_req_addr;
-    logic        dmem_req_we;
-    logic [31:0] dmem_req_wdata;
-    logic [3:0]  dmem_req_wstrb;
+    logic                     dmem_req_ready;
+    logic                     dmem_req_valid;
+    logic [PhysAddrWidth-1:0] dmem_req_addr;
+    logic                     dmem_req_we;
+    logic [DataWidth-1:0]     dmem_req_wdata;
+    logic [DataBytes-1:0]     dmem_req_wstrb;
 
-    logic        dmem_rsp_valid;
-    logic        dmem_rsp_ready;
-    logic [31:0] dmem_rsp_rdata;
-    logic        dmem_rsp_error;
+    logic                     dmem_rsp_valid;
+    logic                     dmem_rsp_ready;
+    logic [DataWidth-1:0]     dmem_rsp_rdata;
+    logic                     dmem_rsp_error;
 
     logic                      ibram_clk;
     logic                      ibram_en;
     logic [IBramAddrWidth-1:0] ibram_addr;
-    logic [DataWidth-1:0]      ibram_rdata;
+    logic [InstrWidth-1:0]     ibram_rdata;
     logic                      ibram_we;
-    logic [DataBytes-1:0]      ibram_wstrb;
-    logic [DataWidth-1:0]      ibram_wdata;
+    logic [InstrBytes-1:0]     ibram_wstrb;
+    logic [InstrWidth-1:0]     ibram_wdata;
 
     logic                      dbram_clk;
     logic                      dbram_en;
@@ -55,8 +52,6 @@ module soc (
     logic                      dbram_we;
     logic [DataBytes-1:0]      dbram_wstrb;
     logic [DataWidth-1:0]      dbram_wdata;
-
-    assign debug_pc = imem_req_addr;
 
     core core (
         .clk           (clk),
@@ -78,16 +73,15 @@ module soc (
         .dmem_rsp_ready(dmem_rsp_ready),
         .dmem_rsp_rdata(dmem_rsp_rdata),
         .dmem_rsp_error(dmem_rsp_error)
+
+    `ifdef DEBUG
+        ,
+        .debug_pc     (debug_pc),
+        .debug_regfile(debug_regfile)
+    `endif
     );
 
-    mem_interconnect #(
-        .DataWidth     (DataWidth),
-        .PhysAddrWidth (PhysAddrWidth),
-        .DeviceIdWidth (DeviceIdWidth),
-        .LocalAddrWidth(LocalAddrWidth),
-        .IBramAddrWidth(IBramAddrWidth),
-        .DBramAddrWidth(DBramAddrWidth)
-    ) mem_interconnect (
+    mem_interconnect mem_interconnect (
         .clk           (clk),
         .rst_n         (rst_n),
         .imem_req_ready(imem_req_ready),

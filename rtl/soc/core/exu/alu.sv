@@ -13,14 +13,11 @@
  */
 
 module alu 
-    import data_pkg::DataWidth;
-    import alu_pkg::ShamtWidth;
-#(
-    localparam OpWidth = 4 
-) (
-    input  logic [OpWidth-1:0]   op,
-    input  logic [DataWidth-1:0] src1,
-    input  logic [DataWidth-1:0] src2,
+    import config_pkg::*;
+(
+    input logic [AluOpWidth-1:0] op,
+    input logic [DataWidth-1:0]  src1,
+    input logic [DataWidth-1:0]  src2,
     
     output logic [DataWidth-1:0] rslt
 );

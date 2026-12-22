@@ -9,33 +9,35 @@
     1010 sw
 */
 
-module lsu(
+module lsu
+    import config_pkg::*;
+(
     // Pipeline control
     input logic flush,
     input logic stall,
 
-    output logic        in_ready,
-    input  logic        in_valid,
-    input  logic [3:0]  in_op,
-    input  logic [31:0] in_base,
-    input  logic [31:0] in_offset,
-    input  logic [31:0] in_sdata,
+    output logic                     in_ready,
+    input  logic                     in_valid,
+    input  logic [LsuOpWidth-1:0]    in_op,
+    input  logic [PhysAddrWidth-1:0] in_base,
+    input  logic [PhysAddrWidth-1:0] in_offset,
+    input  logic [DataWidth-1:0]     in_sdata,
 
-    input  logic        out_ready,
-    output logic        out_valid,
-    output logic [31:0] out_ldata,
+    input  logic                 out_ready,
+    output logic                 out_valid,
+    output logic [DataWidth-1:0] out_ldata,
     
     // Memory interface
-    input  logic        mem_req_ready,
-    output logic        mem_req_valid,
-    output logic [31:0] mem_req_addr,
-    output logic        mem_req_we,
-    output logic [31:0] mem_req_wdata,
-    output logic [3:0]  mem_req_wstrb,
-    input  logic        mem_rsp_valid,
-    output logic        mem_rsp_ready,
-    input  logic [31:0] mem_rsp_rdata,
-    input  logic        mem_rsp_error
+    input  logic                     mem_req_ready,
+    output logic                     mem_req_valid,
+    output logic [PhysAddrWidth-1:0] mem_req_addr,
+    output logic                     mem_req_we,
+    output logic [DataWidth-1:0]     mem_req_wdata,
+    output logic [DataBytes-1:0]     mem_req_wstrb,
+    input  logic                     mem_rsp_valid,
+    output logic                     mem_rsp_ready,
+    input  logic [DataWidth-1:0]     mem_rsp_rdata,
+    input  logic                     mem_rsp_error
 );
 
     wire op_sb  = (in_op == 4'b1000);
@@ -49,8 +51,6 @@ module lsu(
     assign out_valid = mem_rsp_valid;
 
     assign mem_req_addr = in_base + in_offset;
-
-    localparam ByteWidth = 8;
 
     assign mem_req_wdata = in_sdata << (mem_req_addr[1:0] << ByteWidth);
 

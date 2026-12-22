@@ -1,29 +1,37 @@
-module core (
+module core 
+    import config_pkg::*;
+(
     input clk,
     input rst_n,
 
     // I-Memory interface
-    input  logic        imem_req_ready,
-    output logic        imem_req_valid,
-    output logic [31:0] imem_req_addr,
+    input  logic                     imem_req_ready,
+    output logic                     imem_req_valid,
+    output logic [PhysAddrWidth-1:0] imem_req_addr,
 
-    output logic        imem_rsp_ready,
-    input  logic        imem_rsp_valid,
-    input  logic [31:0] imem_rsp_rdata,
-    input  logic        imem_rsp_error, 
+    output logic                     imem_rsp_ready,
+    input  logic                     imem_rsp_valid,
+    input  logic [InstrWidth-1:0]    imem_rsp_rdata,
+    input  logic                     imem_rsp_error, 
 
     // D-Memory interface
-    input  logic        dmem_req_ready,
-    output logic        dmem_req_valid,
-    output logic [31:0] dmem_req_addr,
-    output logic        dmem_req_we,
-    output logic [31:0] dmem_req_wdata,
-    output logic [3:0]  dmem_req_wstrb,
+    input  logic                     dmem_req_ready,
+    output logic                     dmem_req_valid,
+    output logic [PhysAddrWidth-1:0] dmem_req_addr,
+    output logic                     dmem_req_we,
+    output logic [DataWidth-1:0]     dmem_req_wdata,
+    output logic [DataBytes-1:0]     dmem_req_wstrb,
 
-    input  logic        dmem_rsp_valid,
-    output logic        dmem_rsp_ready,
-    input  logic [31:0] dmem_rsp_rdata,
-    input  logic        dmem_rsp_error 
+    input  logic                     dmem_rsp_valid,
+    output logic                     dmem_rsp_ready,
+    input  logic [DataWidth-1:0]     dmem_rsp_rdata,
+    input  logic                     dmem_rsp_error
+
+`ifdef DEBUG
+    ,
+    output logic [PhysAddrWidth-1:0] debug_pc,
+    output logic [DataWidth-1:0]     debug_regfile[0:31]
+`endif
 );
 
     // IFU -> IDU: Pipeline control
@@ -37,8 +45,8 @@ module core (
     /////////////////////////////////////////////
     // IFU -> EXU: Direct Register File Access //
     /////////////////////////////////////////////
-    logic [4:0]  ifu_exu__rs1_addr;
-    logic [31:0] ifu_exu__rs1_data;
+    logic [RegFileAddrWidth-1:0] ifu_exu__rs1_addr;
+    logic [DataWidth-1:0]        ifu_exu__rs1_data;
 
     ////////////////
     // IFU -> IDU //
@@ -46,11 +54,11 @@ module core (
     logic        ifu_idu__ready;
     logic        ifu_idu__valid;
 
-    logic [31:0] ifu_idu__instr;
+    logic [InstrWidth-1:0] ifu_idu__instr;
     
-    logic [31:0] ifu_idu__pc;
-    logic        ifu_idu__pred_taken;
-    logic [31:0] ifu_idu__pred_target;
+    logic [PhysAddrWidth-1:0] ifu_idu__pc;
+    logic                     ifu_idu__pred_taken;
+    logic [PhysAddrWidth-1:0] ifu_idu__pred_target;
 
     ////////////////
     // IDU -> EXU //
@@ -58,17 +66,17 @@ module core (
     logic        idu_exu__ready;
     logic        idu_exu__valid;
 
-    logic [31:0] idu_exu__pc;
-    logic        idu_exu__pred_taken;
-    logic [31:0] idu_exu__pred_target;
+    logic [PhysAddrWidth-1:0] idu_exu__pc;
+    logic                     idu_exu__pred_taken;
+    logic [PhysAddrWidth-1:0] idu_exu__pred_target;
 
-    logic [4:0]  idu_exu__rs1_addr;
-    logic [4:0]  idu_exu__rs2_addr;
+    logic [RegFileAddrWidth-1:0] idu_exu__rs1_addr;
+    logic [RegFileAddrWidth-1:0] idu_exu__rs2_addr;
 
-    logic [31:0] idu_exu__imm;
+    logic [DataWidth-1:0] idu_exu__imm;
 
-    logic        idu_exu__rd_we;
-    logic [4:0]  idu_exu__rd_addr;
+    logic                        idu_exu__rd_we;
+    logic [RegFileAddrWidth-1:0] idu_exu__rd_addr;
 
     logic [1:0]  idu_exu__fu_type;
 
@@ -84,12 +92,12 @@ module core (
     //////////////////////////
     // EXU -> IFU: Feedback //
     //////////////////////////
-    logic        exu_ifu__fb_valid;
-    logic [31:0] exu_ifu__fb_pc_seq;
-    logic        exu_ifu__fb_pred_taken;
-    logic [31:0] exu_ifu__fb_pred_target;
-    logic        exu_ifu__fb_actual_taken;
-    logic [31:0] exu_ifu__fb_actual_target;
+    logic                     exu_ifu__fb_valid;
+    logic [PhysAddrWidth-1:0] exu_ifu__fb_pc_seq;
+    logic                     exu_ifu__fb_pred_taken;
+    logic [PhysAddrWidth-1:0] exu_ifu__fb_pred_target;
+    logic                     exu_ifu__fb_actual_taken;
+    logic [PhysAddrWidth-1:0] exu_ifu__fb_actual_target;
 
     ifu ifu (
         .clk,
@@ -235,5 +243,11 @@ module core (
         .mem_rsp_valid(dmem_rsp_valid),
         .mem_rsp_rdata(dmem_rsp_rdata),
         .mem_rsp_error(dmem_rsp_error)
+
+`ifdef DEBUG
+        ,
+        .debug_pc     (debug_pc),
+        .debug_regfile(debug_regfile)
+`endif
     );
 endmodule

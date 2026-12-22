@@ -1,14 +1,6 @@
-module mem_interconnect #(
-    parameter  DataWidth = 32,
-    parameter PhysAddrWidth = 32,
-    parameter DeviceIdWidth = 1,
-    parameter LocalAddrWidth = 18,
-    parameter IBramAddrWidth = 16,
-    parameter DBramAddrWidth = 16,
-
-    localparam ByteWidth = 8,
-    localparam DataBytes = DataWidth / ByteWidth
-) (
+module mem_interconnect
+  import config_pkg::*;
+(
     input logic clk,
     input logic rst_n,
 
@@ -19,7 +11,7 @@ module mem_interconnect #(
 
     input  logic                     imem_rsp_ready,
     output logic                     imem_rsp_valid,
-    output logic [DataWidth-1:0]     imem_rsp_rdata,
+    output logic [InstrWidth-1:0]    imem_rsp_rdata,
     output logic                     imem_rsp_error, 
 
     // D-Memory interface
@@ -40,10 +32,10 @@ module mem_interconnect #(
     output logic                      ibram_en,
 
     output logic [IBramAddrWidth-1:0] ibram_addr,
-    input  logic [DataWidth-1:0]      ibram_rdata,
+    input  logic [InstrWidth-1:0]     ibram_rdata,
     output logic                      ibram_we,
-    output logic [DataBytes-1:0]      ibram_wstrb,
-    output logic [DataWidth-1:0]      ibram_wdata,
+    output logic [InstrBytes-1:0]     ibram_wstrb,
+    output logic [InstrWidth-1:0]     ibram_wdata,
 
     // D-BRAM
     output logic                      dbram_clk,
@@ -75,11 +67,7 @@ module mem_interconnect #(
     logic dmem_dbram_adapter_rsp_ready;
     logic dmem_dbram_adapter_rsp_valid;
 
-    mem_decoder #(
-        .PhysAddrWidth (32),
-        .DeviceIdWidth (1),
-        .LocalAddrWidth(18)
-    ) imem_decoder (
+    mem_decoder imem_decoder (
         .phys_addr (imem_req_addr),
         .device_id (imem_device_id),
         .local_addr(imem_local_addr)
@@ -97,10 +85,7 @@ module mem_interconnect #(
         .ibram_adapter_rsp_valid(imem_ibram_adapter_rsp_valid)
     );
 
-    ibram_adapter #(
-        .IBramAddrWidth(DBramAddrWidth),
-        .DataWidth     (DataWidth)
-    ) ibram_adapter (
+    ibram_adapter ibram_adapter (
         .clk        (clk),
         .rst_n      (rst_n),
         .req_ready  (imem_ibram_adapter_req_ready),
@@ -119,11 +104,7 @@ module mem_interconnect #(
         .ibram_wdata(ibram_wdata)
     );
 
-    mem_decoder #(
-        .PhysAddrWidth (32),
-        .DeviceIdWidth (1),
-        .LocalAddrWidth(18)
-    ) dmem_decoder (
+    mem_decoder dmem_decoder (
         .phys_addr (dmem_req_addr),
         .device_id (dmem_device_id),
         .local_addr(dmem_local_addr)
@@ -146,10 +127,7 @@ module mem_interconnect #(
         .dbram_adapter_rsp_valid(dmem_dbram_adapter_rsp_valid)
     );
 
-    dbram_adapter #(
-        .DBramAddrWidth(DBramAddrWidth),
-        .DataWidth     (DataWidth)
-     ) dbram_adapter (
+    dbram_adapter dbram_adapter (
         .clk        (clk),
         .rst_n      (rst_n),
 

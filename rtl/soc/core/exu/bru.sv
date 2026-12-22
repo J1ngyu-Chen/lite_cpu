@@ -9,12 +9,9 @@
 */
 
 module bru
-    import data_pkg::DataWidth;
-    import addr_pkg::PhysAddrWidth;
-#(
-    localparam OpWidth = 3
-) (
-    input logic [OpWidth-1:0]       op,
+    import config_pkg::*;
+(
+    input logic [BruOpWidth-1:0]    op,
     input logic [DataWidth-1:0]     cmp1,
     input logic [DataWidth-1:0]     cmp2,
     input logic [PhysAddrWidth-1:0] pc,

@@ -1,4 +1,6 @@
-module ifu (
+module ifu
+  import config_pkg::*;
+(
     input logic clk,
     input logic rst_n,
 
@@ -9,58 +11,59 @@ module ifu (
     output logic pipe_exu_stall,
 
     // Memory interface
-    input  logic        mem_req_ready,
-    output logic        mem_req_valid,
-    output logic [31:0] mem_req_addr,
-    output logic        mem_rsp_ready,
-    input  logic        mem_rsp_valid,
-    input  logic [31:0] mem_rsp_rdata,
-    input  logic        mem_rsp_error,
+    input  logic                     mem_req_ready,
+    output logic                     mem_req_valid,
+    output logic [PhysAddrWidth-1:0] mem_req_addr,
+    output logic                     mem_rsp_ready,
+    input  logic                     mem_rsp_valid,
+    input  logic [InstrWidth-1:0]    mem_rsp_rdata,
+    input  logic                     mem_rsp_error,
 
     // Direct register file access
-    output logic [4:0]  rs1_addr,
-    input  logic [31:0] rs1_data,
+    output logic [RegFileAddrWidth-1:0] rs1_addr,
+    input  logic [DataWidth-1:0]        rs1_data,
 
     // Pipeline output
-    input  logic        out_ready,
-    output logic        out_valid,
-    output logic [31:0] out_instr,
-    output logic [31:0] out_pc,
-    output logic        out_pred_taken,
-    output logic [31:0] out_pred_target,
+    input  logic                     out_ready,
+    output logic                     out_valid,
+    output logic [InstrWidth-1:0]    out_instr,
+    output logic [PhysAddrWidth-1:0] out_pc,
+    output logic                     out_pred_taken,
+    output logic [PhysAddrWidth-1:0] out_pred_target,
 
     // Feedback
-    input  logic        fb_valid,
-    input  logic [31:0] fb_pc_seq,
-    input  logic        fb_pred_taken,
-    input  logic [31:0] fb_pred_target,
-    input  logic        fb_actual_taken,
-    input  logic [31:0] fb_actual_target
+    input  logic                     fb_valid,
+    input  logic [PhysAddrWidth-1:0] fb_pc_seq,
+    input  logic                     fb_pred_taken,
+    input  logic [PhysAddrWidth-1:0] fb_pred_target,
+    input  logic                     fb_actual_taken,
+    input  logic [PhysAddrWidth-1:0] fb_actual_target
 );
 
     logic pipe_ifu_flush;
     logic pipe_ifu_stall;
 
-    logic        fetch_in_ready;
-    logic [31:0] fetch_in_pc;
-    logic        fetch_out_ready;
-    logic        fetch_out_valid;
-    logic        fetch_out_fire;
-    logic [31:0] instr;
+    logic                     fetch_in_ready;
+    logic [PhysAddrWidth-1:0] fetch_in_pc;
+    logic                     fetch_out_ready;
+    logic                     fetch_out_valid;
+    logic                     fetch_out_fire;
+    
+    logic [InstrWidth-1:0] instr;
 
-    logic [31:0] bpu_base;
+    logic [PhysAddrWidth-1:0] bpu_base;
 
     logic rvop_jal;
     logic rvop_jalr;
     logic rvop_branch;
 
-    logic [31:0] pc;
+    logic [PhysAddrWidth-1:0] pc;
 
-    logic [31:0] imm;
+    logic [DataWidth-1:0] imm;
 
-    logic        pred_valid;
-    logic        pred_taken;
-    logic [31:0] pred_target;
+    logic                     pred_valid;
+    logic                     pred_taken;
+    logic [PhysAddrWidth-1:0] pred_target;
 
     logic pipe_ifu_le;
     logic out_valid_next;

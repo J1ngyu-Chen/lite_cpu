@@ -1,4 +1,6 @@
-module idu(
+module idu
+  import config_pkg::*;
+(
     input logic clk,
     input logic rst_n,
 
@@ -7,31 +9,31 @@ module idu(
     input logic flush,
 
     // Pipeline input
-    output logic        in_ready,
-    input  logic        in_valid,
-    input  logic [31:0] in_instr,
-    input  logic [31:0] in_pc,
-    input  logic        in_pred_taken,
-    input  logic [31:0] in_pred_target,
+    output logic                     in_ready,
+    input  logic                     in_valid,
+    input  logic [InstrWidth-1:0]    in_instr,
+    input  logic [PhysAddrWidth-1:0] in_pc,
+    input  logic                     in_pred_taken,
+    input  logic [PhysAddrWidth-1:0] in_pred_target,
 
     // Pipeline output
-    input  logic        out_ready,
-    output logic        out_valid,
-    output logic [31:0] out_pc,
-    output logic        out_pred_taken,
-    output logic [31:0] out_pred_target,
-    output logic [31:0] out_imm,
-    output logic [4:0]  out_rs1_addr, 
-    output logic [4:0]  out_rs2_addr,
-    output logic        out_rd_we,
-    output logic [4:0]  out_rd_addr,
-    output logic [1:0]  out_fu_type,
-    output logic [3:0]  out_alu_op,
-    output logic        out_alu_src1_sel,
-    output logic        out_alu_src2_sel,
-    output logic [2:0]  out_bru_op,
-    output logic        out_bru_base_sel,
-    output logic [3:0]  out_lsu_op
+    input  logic                        out_ready,
+    output logic                        out_valid,
+    output logic [PhysAddrWidth-1:0]    out_pc,
+    output logic                        out_pred_taken,
+    output logic [PhysAddrWidth-1:0]    out_pred_target,
+    output logic [DataWidth-1:0]        out_imm,
+    output logic [RegFileAddrWidth-1:0] out_rs1_addr, 
+    output logic [RegFileAddrWidth-1:0] out_rs2_addr,
+    output logic                        out_rd_we,
+    output logic [RegFileAddrWidth-1:0] out_rd_addr,
+    output logic [1:0]                  out_fu_type,
+    output logic [AluOpWidth-1:0]       out_alu_op,
+    output logic                        out_alu_src1_sel,
+    output logic                        out_alu_src2_sel,
+    output logic [BruOpWidth-1:0]       out_bru_op,
+    output logic                        out_bru_base_sel,
+    output logic [LsuOpWidth-1:0]       out_lsu_op
 );
 
     ///////////////////////

@@ -1,11 +1,6 @@
-module ibram_adapter #(
-    parameter LocalAddrWidth = 18,
-    parameter IBramAddrWidth = 16,
-    parameter DataWidth      = 32,
-
-    localparam ByteWidth = 8,
-    localparam DataBytes = DataWidth / ByteWidth
-) (
+module ibram_adapter
+  import config_pkg::*;
+(
     input logic clk,
     input logic rst_n,
 
